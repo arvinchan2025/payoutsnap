@@ -17,8 +17,10 @@ below is **manual**.
 - [x] Lighthouse inner page: Performance/Accessibility/Best Practices/SEO all 100.
 - [x] Worker deployed with `wrangler deploy`; current version
       `d5d84c95-10bc-46d5-b58c-dd2795a225c6`; `payoutsnap.com` custom domain attached.
+- [x] `payoutsnap-www` redirect Worker deployed; `www.payoutsnap.com` 301s to the bare
+      domain (current redirect-worker version `683773e6-dd21-4f50-852c-f5698f8232bd`).
 - [x] Live `verify-seo.mjs` on `https://payoutsnap.com`: 53/53.
-- [ ] `www.payoutsnap.com` domain/301 and external smoke checks remain.
+- [ ] External smoke checks from a different network remain.
 
 ## Cloudflare console (manual)
 
@@ -33,8 +35,8 @@ below is **manual**.
 - [ ] Production deployment published only after the preview passes.
 - [x] `payoutsnap.com` custom domain attached to Worker `payoutsnap`; HTTP 200 and live
       verifier 53/53.
-- [ ] Add the `www.payoutsnap.com` → `https://payoutsnap.com` 301 Redirect Rule, preserving
-      path and query string.
+- [x] `www.payoutsnap.com` attached to the `payoutsnap-www` redirect Worker; returns a
+      301 to `https://payoutsnap.com` and preserves path/query.
 - [ ] SSL/TLS → Edge Certificates → Always Use HTTPS enabled.
 - [ ] No extra rewrite rule stacks a second redirect.
 
@@ -55,6 +57,6 @@ below is **manual**.
 - [ ] External mailbox sends a message to `feedback@payoutsnap.com` and receives it.
 - [ ] `curl -I https://payoutsnap.com/ebay-fee-calculator` is a one-hop 301 to the
       trailing-slash URL.
-- [ ] `curl -I https://www.payoutsnap.com/ebay-fee-calculator/` is a one-hop 301 to the
+- [x] `curl -I https://www.payoutsnap.com/ebay-fee-calculator/` is a one-hop 301 to the
       bare-domain URL.
 - [ ] `/cdn-cgi/` exposes no directory listing.

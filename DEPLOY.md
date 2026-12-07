@@ -7,7 +7,8 @@ not create or use a Pages project. There is no Worker script, no `main` entry, n
 **Current state (2026-12-07):** the Worker `payoutsnap` was deployed with
 `wrangler deploy` (version `d5d84c95-10bc-46d5-b58c-dd2795a225c6`). The custom domain
 **https://payoutsnap.com** is attached and returns HTTP 200; the live verifier passes
-53/53. `www.payoutsnap.com` is not attached yet. This local network cannot resolve the
+53/53. **https://www.payoutsnap.com** is attached to the small `payoutsnap-www` redirect
+Worker and returns a 301 to the bare domain. This local network cannot resolve the
 workers.dev hostname, so the custom domain is the verification target.
 
 ## Runtime prerequisite
@@ -64,11 +65,13 @@ another Pages project.
       already exists; complete the Git-integrated flow when the repository is connected).
 - [x] **8.** `payoutsnap.com` is attached to Worker `payoutsnap`; the custom domain
       returns HTTP 200 and the live verifier passes 53/53.
-- [ ] **9.** Add a `www.payoutsnap.com` → `https://payoutsnap.com` **301** Redirect Rule:
-      - Match: `http.host eq "www.payoutsnap.com"`
-      - Dynamic destination:
-        `concat("https://payoutsnap.com", http.request.uri.path)`
-      - Status: `301`; preserve query string.
+- [x] **9.** `www.payoutsnap.com` is attached to the dedicated `payoutsnap-www` Worker,
+      which returns a **301** to `https://payoutsnap.com` and preserves the path/query.
+      This Worker is used because the current deployment credential cannot edit zone
+      Redirect Rules. A zone Redirect Rule with
+      `http.host eq "www.payoutsnap.com"` and a path-preserving dynamic destination
+      remains an equivalent manual alternative if desired. If adding a Redirect Rule
+      later, disable the `payoutsnap-www` route to avoid duplicate redirect layers.
 - [ ] **10.** SSL/TLS → Edge Certificates → enable **Always Use HTTPS**.
 - [ ] **11.** Turn off incidental rewrite rules that would stack with the trailing-slash
       handling. Keep **Automatic HTTPS Rewrites** only if it does not create a second

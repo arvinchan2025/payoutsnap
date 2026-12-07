@@ -9,6 +9,7 @@
     "build": "astro build && node scripts/finalize-sitemap.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
+    "deploy:www": "wrangler deploy --config wrangler.www.jsonc",
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "astro check && vitest run",

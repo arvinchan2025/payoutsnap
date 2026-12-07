@@ -22,9 +22,10 @@
 ## 不可回退的工程约束
 
 1. 技术栈固定为 Astro 静态输出 + 原生 TypeScript/JS，不引入 React、Next、UI 框架或组件库。
-2. 计算器纯前端运行，不调用后端、不上传销售数据。本期零后端：不写 Workers 脚本、
-   Worker 接口或 Pages Functions，不使用 D1 或任何数据库，不读取 Cloudflare 后台分析数据。
-   `src/lib/reports.ts` 仅是第二期报告功能的注释占位，不得在本期实现或引用。
+2. 计算器纯前端运行，不调用后端、不上传销售数据。主站零后端：不写 Worker 接口或
+   Pages Functions，不使用 D1 或任何数据库，不读取 Cloudflare 后台分析数据。
+   唯一例外是 `workers/www-redirect.js`：仅处理 www → 裸域的 301，不处理站点内容或
+   用户数据。`src/lib/reports.ts` 仅是第二期报告功能的注释占位，不得在本期实现或引用。
 3. 所有金额在内部使用美元整数分（cents）；展示时才格式化为 `$1,234.56`。
 4. 费率只来自 `src/data/ebay-fees-us.ts`。每条费率有 rate（`rule` 内的 `ratePct`）、
    `effectiveDate`、`sourceUrl`。常规费率更新只改这三类字段；首页/About 文案、费率表、
@@ -98,8 +99,10 @@
       `NODE_VERSION=22`（当前 Wrangler 4.171 需要 22.12+，任务书的 20 无法运行当前
       Wrangler 并同时支持 compatibility_date 2026-12-07）、部署 Preview 后再发布
       Production。全部为人工控制台操作；CLI 生产部署已存在。
-- [ ] 为 `www.payoutsnap.com` 建到裸域、保留路径的 301 Redirect Rule，并开启
-      Always Use HTTPS；当前 `www` 尚未绑定/解析。
+- [x] `www.payoutsnap.com` 已绑定 `payoutsnap-www` redirect Worker（版本
+      `683773e6-dd21-4f50-852c-f5698f8232bd`），保留路径/查询串 301 到裸域；使用独立
+      Worker 是因为当前凭据无 Zone Redirect Rule 写权限。若以后改用 Zone Redirect
+      Rule，需停用该 Worker 路由，避免重复跳转。Always Use HTTPS 仍待控制台确认。
 - [ ] 处理早先工作区误建的 `payoutsnap` Pages 项目：其两个 pending custom domain
       已从 Pages 解绑；项目本身仍未删除，需在确认不再使用后手动删除。不要新建
       Pages 项目，也不要使用 Pages 部署。

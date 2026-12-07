@@ -26,7 +26,8 @@ npm run test           # unit tests
 npx astro check        # type check
 npm run build          # production build to dist/
 npm run preview        # build, then wrangler dev on http://127.0.0.1:8787
-npm run deploy         # build, then wrangler deploy
+npm run deploy         # build, then wrangler deploy (apex static Worker)
+npm run deploy:www     # deploy the www → apex redirect Worker
 npm run visual         # requires the Wrangler preview + local Chrome
 npm run og             # regenerate OG PNGs + brand icon (Python + Pillow)
 ```
@@ -49,6 +50,8 @@ src/pages/                   Home, ebay-fee-calculator, about, privacy, terms, 4
 src/scripts/calculator.ts    Client-side form wiring
 tests/calc-ebay.test.ts      Calculation tests
 wrangler.jsonc               Workers static-assets config
+wrangler.www.jsonc           www → apex redirect Worker config
+workers/www-redirect.js      Dedicated www 301 redirect Worker
 public/                      robots.txt, _headers, _redirects, favicon, OG images
 ```
 
@@ -105,6 +108,9 @@ The calculation order is fixed:
   trailing-slash URLs, and removes the integration's index/chunk files.
 - `public/_headers` supplies security/cache headers; `public/robots.txt` is static and
   includes `Disallow: /cdn-cgi/`.
+- `wrangler.www.jsonc` deploys a separate `payoutsnap-www` Worker whose only job is a
+  301 from `www.payoutsnap.com` to the bare domain, preserving path and query. This is
+  isolated from the static-assets Worker and does not handle sale data.
 - No Cloudflare analytics, Web Analytics, or dashboard data is read by the app. Do not
   add analytics-driven logic. The only third-party script is pvuv.ai (visit statistics),
   injected in production only; it is never used by the calculator or page rendering.
@@ -113,8 +119,9 @@ The calculation order is fixed:
 - **Deployment status (2026-12-07):** Worker `payoutsnap` deployed with `wrangler deploy`;
   the custom domain **https://payoutsnap.com** is attached and returns HTTP 200, and the
   live verifier passes 53/53. The latest deployment version is
-  `d5d84c95-10bc-46d5-b58c-dd2795a225c6`. `workers.dev` remains available for smoke tests
-  but is not reachable from this local network. `www.payoutsnap.com` is not attached yet.
+  `d5d84c95-10bc-46d5-b58c-dd2795a225c6`. **www.payoutsnap.com** is attached to the small
+  `payoutsnap-www` redirect Worker and returns a 301 to the bare domain. `workers.dev`
+  remains available for smoke tests but is not reachable from this local network.
 - **Existing Pages project:** an earlier workspace attempt created a Pages project named
   `payoutsnap`. Its pending custom-domain attachments were detached so they do not block
   the Workers domain. It is not part of this deployment; do not create another Pages
@@ -178,6 +185,8 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
   build-date `lastmod`
 - Workers deployment: version `d5d84c95-10bc-46d5-b58c-dd2795a225c6`; the custom domain
   `https://payoutsnap.com` returns HTTP 200 and the live verifier passes **53/53**
+- `www.payoutsnap.com` returns **301** to `https://payoutsnap.com` (including paths with
+  a trailing slash in one hop)
 - Global `verify-seo.mjs` with `/ebay-fee-calculator/` as a core page: **53/53 PASS** on
   both the local Wrangler static-assets preview and the live custom domain
 - Wrangler local route checks: the seven checks in `DEPLOY.md` pass, including a one-hop
@@ -207,11 +216,10 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
   Payout`). Both are implemented, so the inner page is the only page whose `og:title`
   and `<title>` differ; the other five pages match. A strict empty-difference check
   requires choosing one string.
-- **Remaining console work:** the Worker and `payoutsnap.com` are live, but the Workers
-  Git integration, `www.payoutsnap.com` attachment/301, and GSC/Bing/pvuv/email checks
-  must still be done manually. The `workers.dev` hostname is not reachable from this
-  local network, so the custom domain is the verification target. `DEPLOY.md` has the
-  exact checklist.
+- **Remaining console work:** the Worker, `payoutsnap.com`, and the `www` 301 are live,
+  but the Workers Git integration, GSC/Bing/pvuv/email checks must still be done manually.
+  The `workers.dev` hostname is not reachable from this local network, so the custom
+  domain is the verification target. `DEPLOY.md` has the exact checklist.
 - **Node version deviation:** the brief requested `NODE_VERSION=20`, but Wrangler 4.171
   requires Node 22.12+ and the newest Node-20-compatible Wrangler cannot support
   `compatibility_date: "2026-12-07"`. The local checks use Node 22; the console must use

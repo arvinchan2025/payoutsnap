@@ -15,9 +15,15 @@
 - Deployed the Worker `payoutsnap` with `wrangler deploy`; current version
   `d5d84c95-10bc-46d5-b58c-dd2795a225c6`. Attached and verified **https://payoutsnap.com**
   (HTTP 200, live `verify-seo.mjs` 53/53). The workers.dev URL remains available but is
-  not reachable from this local network. `www.payoutsnap.com` is not attached yet.
+  not reachable from this local network. `www.payoutsnap.com` is attached and redirects
+  to the bare domain.
 - Added `workers_dev: true` for smoke tests and a persistent custom-domain route in
   `wrangler.jsonc`.
+- Added `wrangler.www.jsonc` and `workers/www-redirect.js`: a dedicated
+  `payoutsnap-www` Worker, bound to `www.payoutsnap.com`, returns a one-hop path/query
+  preserving **301** to `https://payoutsnap.com`. This is used because the deployment
+  credential cannot write zone Redirect Rules; the existing apex Worker remains a static
+  assets Worker with no application script.
 - Node 22.12+ is required by current Wrangler. The requested `NODE_VERSION=20` cannot run
   Wrangler 4.171 while honoring `compatibility_date: 2026-12-07`; use `NODE_VERSION=22`.
 - Detached the two pending custom domains from the earlier unused Pages project so they do

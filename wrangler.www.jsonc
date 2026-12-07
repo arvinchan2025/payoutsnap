@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "payoutsnap-www",
+
+  // This is a tiny host-redirect Worker, separate from the static-assets
+  // Worker. It exists because the current OAuth credential cannot edit the
+  // zone Ruleset/Redirect Rule API.
+  "main": "./workers/www-redirect.js",
+
+  // Match the production Worker's compatibility date.
+  "compatibility_date": "2026-12-07",
+
+  // No workers.dev URL is needed; the public hostname is the custom domain.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  "routes": [
+    {
+      "pattern": "www.payoutsnap.com",
+      "custom_domain": true
+    }
+  ]
+}
