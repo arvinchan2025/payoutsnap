@@ -110,12 +110,11 @@ The calculation order is fixed:
   injected in production only; it is never used by the calculator or page rendering.
 - `workers_dev: true` keeps the `https://payoutsnap.arvinchan2023.workers.dev` smoke-test
   URL available while the production custom domain is being attached.
-- **Deployment status (2026-12-07):** Worker `payoutsnap` deployed with `wrangler deploy`
-  (version `520fe72d-52fc-4403-9ec4-a8c94c407c1f`) at
-  `https://payoutsnap.arvinchan2023.workers.dev`. The local network cannot reach the
-  workers.dev hostname (DNS/network restriction), so external live checks are still
-  pending. The custom domain has not been attached; the console steps remain in
-  `DEPLOY.md` and are manual.
+- **Deployment status (2026-12-07):** Worker `payoutsnap` deployed with `wrangler deploy`;
+  the custom domain **https://payoutsnap.com** is attached and returns HTTP 200, and the
+  live verifier passes 53/53. The latest deployment version is
+  `d5d84c95-10bc-46d5-b58c-dd2795a225c6`. `workers.dev` remains available for smoke tests
+  but is not reachable from this local network. `www.payoutsnap.com` is not attached yet.
 - **Existing Pages project:** an earlier workspace attempt created a Pages project named
   `payoutsnap`. Its pending custom-domain attachments were detached so they do not block
   the Workers domain. It is not part of this deployment; do not create another Pages
@@ -177,11 +176,10 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 - `npx vitest run`: 46 passed, 0 todo
 - Production build: 6 HTML pages + single `sitemap.xml` with 5 URLs, each carrying the
   build-date `lastmod`
-- Workers deployment: version `520fe72d-52fc-4403-9ec4-a8c94c407c1f` uploaded successfully;
-  the local network cannot resolve/reach the workers.dev hostname, so live external
-  response checks remain pending
+- Workers deployment: version `d5d84c95-10bc-46d5-b58c-dd2795a225c6`; the custom domain
+  `https://payoutsnap.com` returns HTTP 200 and the live verifier passes **53/53**
 - Global `verify-seo.mjs` with `/ebay-fee-calculator/` as a core page: **53/53 PASS** on
-  the local Wrangler static-assets preview
+  both the local Wrangler static-assets preview and the live custom domain
 - Wrangler local route checks: the seven checks in `DEPLOY.md` pass, including a one-hop
   **301** from `/ebay-fee-calculator` to `/ebay-fee-calculator/` and the project's own
   404 page
@@ -209,13 +207,11 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
   Payout`). Both are implemented, so the inner page is the only page whose `og:title`
   and `<title>` differ; the other five pages match. A strict empty-difference check
   requires choosing one string.
-- **Workers production console work is pending:** the Worker is deployed, but the
-  Git integration, custom-domain attachment, `www` 301, and final production console
-  review must be done manually in the Cloudflare dashboard. The workers.dev hostname is
-  not reachable from this local network, so external response checks are also pending.
-  A `wrangler deploy --domains payoutsnap.com` attempt returned code `100117` because the
-  hostname has externally managed A/CNAME records; remove or replace those records before
-  attaching the Worker custom domain. `DEPLOY.md` has the exact checklist.
+- **Remaining console work:** the Worker and `payoutsnap.com` are live, but the Workers
+  Git integration, `www.payoutsnap.com` attachment/301, and GSC/Bing/pvuv/email checks
+  must still be done manually. The `workers.dev` hostname is not reachable from this
+  local network, so the custom domain is the verification target. `DEPLOY.md` has the
+  exact checklist.
 - **Node version deviation:** the brief requested `NODE_VERSION=20`, but Wrangler 4.171
   requires Node 22.12+ and the newest Node-20-compatible Wrangler cannot support
   `compatibility_date: "2026-12-07"`. The local checks use Node 22; the console must use

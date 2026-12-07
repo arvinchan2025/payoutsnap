@@ -5,16 +5,10 @@ not create or use a Pages project. There is no Worker script, no `main` entry, n
 `assets.binding`, no adapter, and no Pages Functions.
 
 **Current state (2026-12-07):** the Worker `payoutsnap` was deployed with
-`wrangler deploy` (version `520fe72d-52fc-4403-9ec4-a8c94c407c1f`) at
-`https://payoutsnap.arvinchan2023.workers.dev`. This local network cannot resolve/reach
-the workers.dev hostname, so external checks are pending. The custom domain is not
-attached yet; the console steps below remain manual.
-
-An attempted `wrangler deploy --domains payoutsnap.com` was rejected with Cloudflare code
-`100117`: the hostname already has externally managed A/CNAME records. Remove or replace
-those records in DNS before attaching the Worker custom domain. The OAuth session used
-for deployment has Workers write but not DNS write, so this cleanup must be done in the
-Cloudflare dashboard or with a DNS-capable API token.
+`wrangler deploy` (version `d5d84c95-10bc-46d5-b58c-dd2795a225c6`). The custom domain
+**https://payoutsnap.com** is attached and returns HTTP 200; the live verifier passes
+53/53. `www.payoutsnap.com` is not attached yet. This local network cannot resolve the
+workers.dev hostname, so the custom domain is the verification target.
 
 ## Runtime prerequisite
 
@@ -66,8 +60,10 @@ another Pages project.
 - [ ] **5.** Environment variable: `NODE_VERSION=22` (see the prerequisite above).
 - [ ] **6.** Wait for the **Preview** deployment. Run the seven local checks against the
       preview URL. If any check fails, stop and fix it; do not publish.
-- [ ] **7.** Publish the verified build to **Production**.
-- [ ] **8.** Settings → Domains & Routes → add `payoutsnap.com`.
+- [ ] **7.** Publish the verified build to **Production** (a CLI production deployment
+      already exists; complete the Git-integrated flow when the repository is connected).
+- [x] **8.** `payoutsnap.com` is attached to Worker `payoutsnap`; the custom domain
+      returns HTTP 200 and the live verifier passes 53/53.
 - [ ] **9.** Add a `www.payoutsnap.com` → `https://payoutsnap.com` **301** Redirect Rule:
       - Match: `http.host eq "www.payoutsnap.com"`
       - Dynamic destination:

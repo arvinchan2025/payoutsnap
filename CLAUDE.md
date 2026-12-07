@@ -90,18 +90,16 @@
 - [x] 新增 `wrangler.jsonc`（Workers static assets；无 `main`、无 binding）、
       `public/_redirects`（四条 301）以及 `npm run preview` / `npm run deploy`。
       本地 `wrangler dev` 七项检查通过；46 个测试全部通过。
-- [x] 创建并部署 Worker `payoutsnap`（`wrangler deploy`，版本
-      `520fe72d-52fc-4403-9ec4-a8c94c407c1f`，`workers_dev: true`）；workers.dev
-      域名在本机网络无法解析/连接，外部检查待人工完成。
+- [x] 创建并部署 Worker `payoutsnap`（当前版本
+      `d5d84c95-10bc-46d5-b58c-dd2795a225c6`，`workers_dev: true`）；`payoutsnap.com`
+      自定义域名已绑定并返回 200，线上 `verify-seo.mjs` 53/53。workers.dev 在本机
+      网络无法解析，但不是生产目标。
 - [ ] 在 Cloudflare 后台按 `DEPLOY.md` 连接 Workers Git integration、设置
       `NODE_VERSION=22`（当前 Wrangler 4.171 需要 22.12+，任务书的 20 无法运行当前
       Wrangler 并同时支持 compatibility_date 2026-12-07）、部署 Preview 后再发布
-      Production。全部为人工控制台操作。
-- [ ] 在 Workers Settings → Domains & Routes 绑定 `payoutsnap.com`；当前尝试返回
-      Cloudflare `100117`（hostname 已有 externally managed A/CNAME records），需先
-      在 DNS 中删除/替换这些记录。当前 OAuth 无 DNS 写权限，必须在控制台或使用
-      带 DNS 权限的 API Token 完成。随后为 `www.payoutsnap.com` 建到裸域、保留路径的
-      301 Redirect Rule，并开启 Always Use HTTPS。
+      Production。全部为人工控制台操作；CLI 生产部署已存在。
+- [ ] 为 `www.payoutsnap.com` 建到裸域、保留路径的 301 Redirect Rule，并开启
+      Always Use HTTPS；当前 `www` 尚未绑定/解析。
 - [ ] 处理早先工作区误建的 `payoutsnap` Pages 项目：其两个 pending custom domain
       已从 Pages 解绑；项目本身仍未删除，需在确认不再使用后手动删除。不要新建
       Pages 项目，也不要使用 Pages 部署。

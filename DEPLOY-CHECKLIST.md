@@ -15,10 +15,10 @@ below is **manual**.
 - [x] `astro check`: 0 errors.
 - [x] `verify-seo.mjs`: 53/53 against the local Wrangler preview.
 - [x] Lighthouse inner page: Performance/Accessibility/Best Practices/SEO all 100.
-- [x] Worker deployed with `wrangler deploy`; version
-      `520fe72d-52fc-4403-9ec4-a8c94c407c1f` at
-      `https://payoutsnap.arvinchan2023.workers.dev`. The local network cannot reach the
-      workers.dev hostname, so external smoke checks are pending.
+- [x] Worker deployed with `wrangler deploy`; current version
+      `d5d84c95-10bc-46d5-b58c-dd2795a225c6`; `payoutsnap.com` custom domain attached.
+- [x] Live `verify-seo.mjs` on `https://payoutsnap.com`: 53/53.
+- [ ] `www.payoutsnap.com` domain/301 and external smoke checks remain.
 
 ## Cloudflare console (manual)
 
@@ -31,7 +31,8 @@ below is **manual**.
       `DEPLOY.md`).
 - [ ] Preview deployment created; run all seven checks against the preview URL.
 - [ ] Production deployment published only after the preview passes.
-- [ ] Settings → Domains & Routes → add `payoutsnap.com`.
+- [x] `payoutsnap.com` custom domain attached to Worker `payoutsnap`; HTTP 200 and live
+      verifier 53/53.
 - [ ] Add the `www.payoutsnap.com` → `https://payoutsnap.com` 301 Redirect Rule, preserving
       path and query string.
 - [ ] SSL/TLS → Edge Certificates → Always Use HTTPS enabled.
