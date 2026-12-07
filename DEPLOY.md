@@ -1,93 +1,112 @@
-# PayoutSnap deployment checklist
+# PayoutSnap deployment — Cloudflare Workers static assets
 
-For a shorter tick-box version that also covers the external
-`feedback@payoutsnap.com` delivery test, use `DEPLOY-CHECKLIST.md`.
+This project deploys the Astro `dist/` output as **Workers static assets**. It does
+not create or use a Pages project. There is no Worker script, no `main` entry, no
+`assets.binding`, no adapter, and no Pages Functions.
 
-## 1. Cloudflare Pages
+## Runtime prerequisite
 
-- Project type: **Pages**, static output. Do not add an SSR adapter or a Workers runtime.
-- Build command: `npm run build`
-- Output directory: `dist`
-- Node version: set `NODE_VERSION=20` in the Pages project environment.
-- Production branch: `main` (or the repository's production branch) — pushes to this
-  branch publish to production.
-- No `functions/` directory, no Pages Functions, no D1 binding, no database, and no
-  runtime environment secrets are required.
-- `npm run build` runs the Vitest suite first, then `astro build`, then
-  `scripts/finalize-sitemap.mjs`. The finalizer converts the `@astrojs/sitemap` chunk into
-  the single required `/sitemap.xml` and removes the index/chunk files.
+**Use Node.js 22.12 or newer.** The current Wrangler (`4.171.0`) requires
+Node.js >= 22.12; Node 20 cannot run its CLI. This is the one place where the original
+instruction to set `NODE_VERSION=20` cannot be followed with current Wrangler and
+`compatibility_date: "2026-12-07"`:
 
-## 2. Domain and HTTPS
+- Wrangler 4.86 is the last Node-20-compatible release, but its local Workers runtime
+  stops at compatibility date `2026-05-03`, so it cannot honor the required date.
+- Pinning Wrangler 4.86 and lowering the compatibility date would violate the requested
+  deployment configuration.
 
-- Primary hostname: `payoutsnap.com` (bare domain).
-- Add `www.payoutsnap.com` as an additional hostname and configure a permanent **301**
-  redirect from `www.payoutsnap.com` to `https://payoutsnap.com`.
-- Enable **Always Use HTTPS** in Cloudflare.
-- Keep the canonical host set to `https://payoutsnap.com`; do not serve the site as the
-  canonical host on `www`.
+Set **`NODE_VERSION=22`** (or `22.12`) in the Cloudflare build environment.
 
-## 3. Manual submissions after the first deploy
-
-1. In Google Search Console, create/verify the **Domain property**
-   `sc-domain:payoutsnap.com`.
-2. Submit `https://payoutsnap.com/sitemap.xml`.
-3. Use **URL Inspection → Request indexing** for
-   `https://payoutsnap.com/ebay-fee-calculator/`.
-4. Add and verify the site in **Bing Webmaster Tools**, then submit the same sitemap.
-
-## 4. pvuv.ai domain configuration
-
-The Privacy page lists the two pvuv.ai hostnames:
-
-- `payoutsnap.com`
-- `www.payoutsnap.com`
-
-In the pvuv.ai dashboard, the site's allowed-domain list must contain **both** hostnames
-as well. The `www` host must still 301 to the bare domain; the pvuv entry is only for
-the transition/redirect hostname.
-
-- [ ] TODO: In the pvuv.ai dashboard, verify that both `payoutsnap.com` and
-      `www.payoutsnap.com` are in the allowed-domain list; do not treat the Privacy
-      page's description of the configuration as proof that both domains are active.
-
-## 5. Launch freeze
-
-For the first **14 days after launch**, do not change:
-
-- page titles
-- H1 headings
-- URL structure
-
-Use that window to observe indexing, pvuv.ai bot share, and Search Console/Bing
-coverage. Fix factual errors only through a controlled, single-variable change.
-
-## Page manifest (dist)
-
-Six HTML pages:
-
-- `/` — hub / `fee calculators for online sellers`
-- `/ebay-fee-calculator/` — core `eBay fee calculator` page
-- `/about/`
-- `/privacy/`
-- `/terms/` — existing legal page retained for Terms coverage
-- `/404.html` — custom not-found page, `noindex`, excluded from the sitemap
-
-Protocol/static files:
-
-- `/robots.txt` — includes `Sitemap: https://payoutsnap.com/sitemap.xml`
-- `/sitemap.xml` — five public URLs, all with trailing slashes; excludes `/404.html`
-
-Do **not** generate `/paypal-fee-calculator/`, `/etsy-fee-calculator/`,
-`/grailed-fee-calculator/`, or `/price/` pages in this release. Their rates have not been
-reconciled against official sources.
-
-## Sitemap verification
-
-After build, confirm:
+## Local verification
 
 ```bash
-grep -o '<loc>[^<]*</loc>' dist/sitemap.xml
+npm install
+npm run build
+npx wrangler dev
 ```
 
-Every URL must use `https://payoutsnap.com/` and end with `/`. The files
-`sitemap-index.xml` and `sitemap-0.xml` must not remain in `dist`.
+`npm run preview` is the same as `npm run build && wrangler dev`. The local server listens
+on `http://127.0.0.1:8787` by default. `public/_redirects` supplies permanent 301s for
+the four non-slash public paths; Workers' built-in slash normalization uses a temporary
+redirect, so the explicit rules are required for the requested 301 behavior.
+
+Local checks (all must pass before touching the Cloudflare console):
+
+- `/` — 200, hub, no rate table, no visible FAQ
+- `/ebay-fee-calculator/` — 200, rate table, 6 FAQs, calculator controls
+- `/ebay-fee-calculator` — 301 to `/ebay-fee-calculator/` (one hop, no loop)
+- `/about/`, `/privacy/`, `/terms/` — 200
+- `/this-page-does-not-exist/` — 404 with this project's own 404 page
+- `/robots.txt`, `/sitemap.xml` — 200 with the build output
+- `/cdn-cgi/` — no directory listing
+
+## Manual Cloudflare console work
+
+All steps below are **manual** and must be done in the Cloudflare dashboard. Do not create
+another Pages project.
+
+- [ ] **1.** Workers & Pages → Create → **Workers** → Connect to Git. Select
+      `arvinchan2025/payoutsnap`.
+- [ ] **2.** Build command: `npm run build`
+- [ ] **3.** Deploy command: `npx wrangler deploy`
+- [ ] **4.** Root directory: `/` (default).
+- [ ] **5.** Environment variable: `NODE_VERSION=22` (see the prerequisite above).
+- [ ] **6.** Wait for the **Preview** deployment. Run the seven local checks against the
+      preview URL. If any check fails, stop and fix it; do not publish.
+- [ ] **7.** Publish the verified build to **Production**.
+- [ ] **8.** Settings → Domains & Routes → add `payoutsnap.com`.
+- [ ] **9.** Add a `www.payoutsnap.com` → `https://payoutsnap.com` **301** Redirect Rule:
+      - Match: `http.host eq "www.payoutsnap.com"`
+      - Dynamic destination:
+        `concat("https://payoutsnap.com", http.request.uri.path)`
+      - Status: `301`; preserve query string.
+- [ ] **10.** SSL/TLS → Edge Certificates → enable **Always Use HTTPS**.
+- [ ] **11.** Turn off incidental rewrite rules that would stack with the trailing-slash
+      handling. Keep **Automatic HTTPS Rewrites** only if it does not create a second
+      redirect hop.
+
+### Existing Pages project cleanup
+
+A previous attempt in this workspace created a Pages project named `payoutsnap`; its two
+pending custom-domain attachments have been detached so they do not block the Workers
+custom domain. The Pages project itself is not used by this Workers deployment. Do not
+create another Pages project. Delete the old project only after confirming that decision
+and that its `pages.dev` deployment is no longer needed; deletion is irreversible.
+
+## After the first production deployment (manual, within one hour)
+
+- [ ] In the pvuv.ai dashboard, confirm the allowed-domain list contains **both**
+      `payoutsnap.com` and `www.payoutsnap.com`.
+- [ ] Google Search Console: create/verify the Domain property
+      `sc-domain:payoutsnap.com`, submit `https://payoutsnap.com/sitemap.xml`, and request
+      indexing for `/` and `/ebay-fee-calculator/`.
+- [ ] Bing Webmaster Tools: add the site and submit the same sitemap.
+- [ ] Send a message from an external mailbox to `feedback@payoutsnap.com` and confirm
+      delivery.
+- [ ] Check the permanent redirects are one hop, not chains:
+
+```bash
+curl -I https://payoutsnap.com/ebay-fee-calculator
+# Expect: 301 with Location: /ebay-fee-calculator/ or the absolute equivalent
+
+curl -I https://www.payoutsnap.com/ebay-fee-calculator/
+# Expect: 301 directly to https://payoutsnap.com/ebay-fee-calculator/
+```
+
+- [ ] Confirm `/cdn-cgi/` does not expose a directory listing in production.
+
+## Workers configuration summary
+
+`wrangler.jsonc` contains the required static-assets fields:
+
+- `assets.directory`: `./dist`
+- `assets.html_handling`: `force-trailing-slash`
+- `assets.not_found_handling`: `404-page`
+- `compatibility_date`: `2026-12-07`
+
+There is no `main` key and no `assets.binding`. `@astrojs/cloudflare` is not installed;
+Astro still builds static output.
+
+The only production traffic/analytics exception remains pvuv.ai, injected by the existing
+production-only inline script. Calculations and sale inputs never leave the browser.

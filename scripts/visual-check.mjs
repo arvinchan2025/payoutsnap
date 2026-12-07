@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
-const BASE = 'http://127.0.0.1:4173';
+const BASE = process.env.PREVIEW_URL ?? 'http://127.0.0.1:8787';
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const OUT = '.screenshots';
 

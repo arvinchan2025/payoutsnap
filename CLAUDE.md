@@ -11,17 +11,19 @@
 核心工具词 ebay fee calculator 由 /ebay-fee-calculator/ 承载
 私有内容路径（noindex）：/404.html（错误页，noindex；本期无账户、无用户私有内容页）
 目标语言 / 地区：en-US / United States
-渲染方式：Astro 静态构建（5 个固定公开页 + 404；页面数量固定，不做批量 SSG 内容矩阵）
+渲染方式：Astro 静态构建 → Cloudflare Workers static assets（5 个固定公开页 + 404；
+页面数量固定，不做批量 SSG 内容矩阵；不使用 Pages 项目）
 每页分享卡：/og/home.png、/og/ebay-fee-calculator.png、/og/about.png、/og/privacy.png、/og/terms.png；文案 = 页面标题 + 一句邀请语
 价格或商业模式：免费使用、无账号；变现方式未定（TODO，未确定前不得在页面宣称）
 费率核对日：2026-12-07
+部署平台：Cloudflare Workers static assets（wrangler.jsonc；不使用 Pages 项目）
 ```
 
 ## 不可回退的工程约束
 
 1. 技术栈固定为 Astro 静态输出 + 原生 TypeScript/JS，不引入 React、Next、UI 框架或组件库。
-2. 计算器纯前端运行，不调用后端、不上传销售数据。本期零后端：不写 Pages
-   Functions / Workers 接口，不使用 D1 或任何数据库，不读取 Cloudflare 后台分析数据。
+2. 计算器纯前端运行，不调用后端、不上传销售数据。本期零后端：不写 Workers 脚本、
+   Worker 接口或 Pages Functions，不使用 D1 或任何数据库，不读取 Cloudflare 后台分析数据。
    `src/lib/reports.ts` 仅是第二期报告功能的注释占位，不得在本期实现或引用。
 3. 所有金额在内部使用美元整数分（cents）；展示时才格式化为 `$1,234.56`。
 4. 费率只来自 `src/data/ebay-fees-us.ts`。每条费率有 rate（`rule` 内的 `ratePct`）、
@@ -54,6 +56,13 @@
 18. Coins & paper money 的独立个人卖家费率由 eBay Help Center 单列（13.25% 至
     $7,500，之后 2.35%），不得并回 Most categories；Women's bags & handbags 个人卖家
     为 15%（≤ $2,000）/ 9%（>$2,000）全额切换，Store 为 13% / 7%。
+19. 部署固定为 Cloudflare Workers static assets：`wrangler.jsonc` 必须保留
+    `assets.directory`、`html_handling: "force-trailing-slash"`、
+    `not_found_handling: "404-page"` 与当天 `compatibility_date`；不加 `main` /
+    `assets.binding`，不安装 `@astrojs/cloudflare`，不建 Pages 项目。
+    Workers 内建尾斜杠跳转是 307，故 `public/_redirects` 对已知路径显式写 301。
+    当前 Wrangler 4.171 需要 Node 22.12+；任务书的 `NODE_VERSION=20` 无法同时满足
+    `compatibility_date: 2026-12-07`。
 
 ## 上线前必须处理（TODO）
 
@@ -78,26 +87,30 @@
 - [ ] 内页 `<title>`（58 字符）与 `og:title`/`twitter:title`（56 字符）分别采用任务
       指定的两个不同字符串，因此全站标题差异清单不是严格为空；若要求逐字一致，需要
       决定统一到哪一个字符串。
-- [x] 创建 Cloudflare Pages 项目 `payoutsnap` 并完成生产部署（直接上传 `dist`）：
-      https://payoutsnap.pages.dev 与 https://589072d5.payoutsnap.pages.dev；线上
-      `verify-seo.mjs` 53/53，`_headers` 生效。
-- [ ] 为 `payoutsnap.com` 与 `www.payoutsnap.com` 添加指向 `payoutsnap.pages.dev` 的
-      代理 CNAME；当前 Cloudflare 报 `CNAME record not set`，证书与域名验证仍 pending。
-- [ ] 域名验证后配置 `www` → 裸域与 `http` → `https` 的 301、Always Use HTTPS，提交
-      sitemap 到 Google Search Console / Bing Webmaster Tools。
-- [ ] 接通 Cloudflare Pages 与 GitHub 仓库的 Git integration；当前为直接上传，GitHub
-      push 不会自动重新部署。
-- [ ] 按 `DEPLOY-CHECKLIST.md` 完成 GSC / Bing / pvuv.ai 控制台操作，并从外部邮箱向
+- [x] 新增 `wrangler.jsonc`（Workers static assets；无 `main`、无 binding）、
+      `public/_redirects`（四条 301）以及 `npm run preview` / `npm run deploy`。
+      本地 `wrangler dev` 七项检查通过；46 个测试全部通过。
+- [ ] 在 Cloudflare 后台按 `DEPLOY.md` 创建 Workers、连接 Git、设置
+      `NODE_VERSION=22`（当前 Wrangler 4.171 需要 22.12+，任务书的 20 无法运行当前
+      Wrangler 并同时支持 compatibility_date 2026-12-07）、部署 Preview 后再发布
+      Production。全部为人工控制台操作。
+- [ ] 在 Workers Settings → Domains & Routes 绑定 `payoutsnap.com`；为
+      `www.payoutsnap.com` 建一条到裸域、保留路径的 301 Redirect Rule，并开启
+      Always Use HTTPS。
+- [ ] 处理早先工作区误建的 `payoutsnap` Pages 项目：其两个 pending custom domain
+      已从 Pages 解绑；项目本身仍未删除，需在确认不再使用后手动删除。不要新建
+      Pages 项目，也不要使用 Pages 部署。
+- [ ] 按 `DEPLOY.md` 完成 GSC / Bing / pvuv.ai 控制台操作，并从外部邮箱向
       `feedback@payoutsnap.com` 发信确认转发；这些均无法在本环境验证。
-- [ ] 使用 `https://payoutsnap.com` 复跑全局 `verify-seo.mjs`（当前 pages.dev 53/53；
-      域名 DNS、证书、301、缓存行为仍需确认）。
+- [ ] 使用 `https://payoutsnap.com` 复跑全局 `verify-seo.mjs`（当前本地 Wrangler
+      53/53；域名 DNS、证书、301、缓存行为仍需确认）。
 - [x] 调整全局验证器为项目配置：首页 Organization + WebApplication/SoftwareApplication、
       禁止 FAQPage/费率表、H1 不含核心词；内页 WebApplication + FAQPage、FAQ ≥ 6、
       费率表 id/核对日期/官方来源、H1 含核心词；并检查内链目标与 “on the homepage”
       锚文本。本地 preview 53/53，73 个内链 0 坏链。
-- [x] 内页新增完整非 Store 费率表（10 类目，含 7 个特殊类目）、核对日期与官方来源；
-      新增 2 条 FAQ（共 6 条），JSON-LD 与可见问答逐条一致；内页 Title 改为 2026 版，
-      H1、URL、canonical、OG 图保持不变。
+- [x] 内页费率表扩展为 11 个非 Store 类目（含 7 个特殊类目）、核对日期与官方来源；
+      6 条 FAQ 与 JSON-LD 逐条一致；内页 Title 为 2026 版，H1、URL、canonical、OG 图
+      保持不变。
 
 ## 验证命令
 
@@ -105,13 +118,15 @@
 npm run test          # vitest
 npx astro check       # 类型检查
 npm run build         # 生产构建
-npm run preview       # http://127.0.0.1:4173
-node scripts/visual-check.mjs   # 需要 preview 已启动 + 本机 Chrome
+npm run preview       # build + wrangler dev，http://127.0.0.1:8787
+npx wrangler dev      # 需要 Node 22.12+
+npm run deploy        # build + wrangler deploy（人工确认后）
+node scripts/visual-check.mjs   # 需要 Wrangler preview + 本机 Chrome
 
-node ~/.claude/scripts/verify-seo.mjs http://127.0.0.1:4173 \
-  http://127.0.0.1:4173/ebay-fee-calculator/ http://127.0.0.1:4173/about/ \
-  http://127.0.0.1:4173/privacy/ http://127.0.0.1:4173/terms/ \
-  --core http://127.0.0.1:4173/ebay-fee-calculator/ --source .
+node ~/.claude/scripts/verify-seo.mjs http://127.0.0.1:8787 \
+  http://127.0.0.1:8787/ebay-fee-calculator/ http://127.0.0.1:8787/about/ \
+  http://127.0.0.1:8787/privacy/ http://127.0.0.1:8787/terms/ \
+  --core http://127.0.0.1:8787/ebay-fee-calculator/ --source .
 ```
 
 Git Bash 会把 `/about/` 当成 Windows 路径；给 verifier 传完整同源 URL，或使用

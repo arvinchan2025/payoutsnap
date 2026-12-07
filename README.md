@@ -9,24 +9,31 @@ Production domain: **https://payoutsnap.com**
 
 ## Stack
 
-- Astro 5, static output, deployed to Cloudflare Pages (`pages.dev` live; custom domain pending)
+- Astro 5, static output, configured for **Cloudflare Workers static assets**
+  (`wrangler.jsonc`; production console deployment still pending)
 - Hand-written CSS, no UI framework
 - Native TypeScript for the calculator — all amounts are integer cents internally
 - Vitest for the calculation test suite
 - Playwright Core (local Chrome) for visual and interaction checks
+- Wrangler 4.171 for local Workers serving and GitHub/Workers deployment
 
 ## Commands
 
 ```bash
 npm install
-npm run dev            # local dev server
+npm run dev            # Astro development server
 npm run test           # unit tests
 npx astro check        # type check
 npm run build          # production build to dist/
-npm run preview        # http://127.0.0.1:4173
-npm run visual         # requires preview + local Chrome
+npm run preview        # build, then wrangler dev on http://127.0.0.1:8787
+npm run deploy         # build, then wrangler deploy
+npm run visual         # requires the Wrangler preview + local Chrome
 npm run og             # regenerate OG PNGs + brand icon (Python + Pillow)
 ```
+
+Node **22.12+** is required for Wrangler 4.171. The original deployment brief said
+`NODE_VERSION=20`, but current Wrangler cannot run on Node 20 while also supporting
+`compatibility_date: "2026-12-07"`. Use Node 22.12+ / `NODE_VERSION=22` in Cloudflare.
 
 ## Project layout
 
@@ -41,7 +48,8 @@ src/layouts/Base.astro       Title/H1/canonical/OG/JSON-LD/breadcrumbs/footer
 src/pages/                   Home, ebay-fee-calculator, about, privacy, terms, 404, prerender llms
 src/scripts/calculator.ts    Client-side form wiring
 tests/calc-ebay.test.ts      Calculation tests
-public/                      robots.txt, _headers, favicon, OG images
+wrangler.jsonc               Workers static-assets config
+public/                      robots.txt, _headers, _redirects, favicon, OG images
 ```
 
 ## Rate data
@@ -75,36 +83,38 @@ The calculation order is fixed:
 7. `netProfit = payout - shippingCost - itemCost - otherListingFees`
 8. effective fee rate
 
-## Cloudflare Pages deployment
+## Cloudflare Workers static assets
 
-- Pages project type: **static**. Build command: `npm run build`. Output directory: `dist`.
-  Use Node 20.19+ (Pages' Node 22 default is fine; Astro 5.18.2 is pinned).
-- No `functions/` directory, no Pages Functions, no Workers, no D1, no database, no
-  server-side runtime, and no environment variables or secrets.
+- Deployment is defined by `wrangler.jsonc`; there is no Pages project in this workflow.
+  Build command: `npm run build`; deploy command: `npx wrangler deploy`.
+- `wrangler.jsonc` has no `main` and no `assets.binding`: Workers serves `./dist` directly.
+- The three static-assets settings are intentional:
+  - `html_handling: "force-trailing-slash"` keeps the five canonical URLs and all internal
+    links on trailing slashes instead of generating avoidable auto-slash redirects.
+  - `not_found_handling: "404-page"` serves the project's `dist/404.html`; Workers does not
+    guess a Pages-style 404.
+  - `compatibility_date: "2026-12-07"` pins runtime behavior to the deployment date.
+- Workers' built-in slash normalization is a 307, so `public/_redirects` supplies explicit
+  one-hop **301** rules for `/ebay-fee-calculator`, `/about`, `/privacy`, and `/terms`.
+- No `functions/` directory, no Worker script, no Pages Functions, no D1, no database, and
+  no server-side runtime or secrets.
 - `src/pages/llms.txt.ts` is an Astro **prerender** endpoint: it runs only during the
-  build and emits static `dist/llms.txt`. It is not a Pages Function and never runs in
-  production.
+  build and emits static `dist/llms.txt`.
 - `@astrojs/sitemap` generates the sitemap at build time; `scripts/finalize-sitemap.mjs`
-  writes the single `dist/sitemap.xml`, validates the trailing-slash URLs, and removes
-  the integration's index/chunk files. No sitemap runtime exists.
-- `public/_headers` supplies security/cache headers; `public/robots.txt` is static.
-- Connect the repository to Cloudflare Pages and set the production branch. A push to
-  that branch rebuilds and deploys automatically. Add `payoutsnap.com` as the custom
-  domain and configure `www` → apex plus `http` → `https` redirects in Cloudflare.
+  writes the single `dist/sitemap.xml` with a build-date `lastmod`, validates the
+  trailing-slash URLs, and removes the integration's index/chunk files.
+- `public/_headers` supplies security/cache headers; `public/robots.txt` is static and
+  includes `Disallow: /cdn-cgi/`.
 - No Cloudflare analytics, Web Analytics, or dashboard data is read by the app. Do not
   add analytics-driven logic. The only third-party script is pvuv.ai (visit statistics),
   injected in production only; it is never used by the calculator or page rendering.
-- **Deployment status (2026-12-07):** the `payoutsnap` Pages project was created and the
-  first production deployment was uploaded directly from `dist`:
-  - https://payoutsnap.pages.dev (production alias)
-  - https://589072d5.payoutsnap.pages.dev (deployment URL)
-  - `payoutsnap.com` and `www.payoutsnap.com` are attached to the Pages project, but
-    both are still **pending** because the zone has no CNAME record yet. Add proxied
-    CNAME records for both hostnames to `payoutsnap.pages.dev`, then configure the
-    `www` → apex 301 and Always Use HTTPS rules.
-  - This was a direct upload, not a Git integration. The GitHub repository is not
-    connected to the Pages project yet; future deployments need either a new upload or
-    a Pages Git integration.
+- **Deployment status:** Workers has not been published to production from this
+  environment. The Workers local check passes; the console/Git integration steps are in
+  `DEPLOY.md` and are manual.
+- **Existing Pages project:** an earlier workspace attempt created a Pages project named
+  `payoutsnap`. Its pending custom-domain attachments were detached so they do not block
+  the Workers domain. It is not part of this deployment; do not create another Pages
+  project. Delete the old project only with explicit confirmation.
 
 ### Visit analytics (pvuv.ai)
 
@@ -126,10 +136,10 @@ Implementation requirements:
 - It is not used by any calculation, rendering decision, or content logic.
 
 Production build verification: all six generated HTML pages contain exactly one pvuv.ai
-script tag; the dev server contains zero. `npm run preview` serves a production build, so
-it will load pvuv.ai and can record a visit — use `npm run dev` for ordinary local
-browsing. The Playwright visual check fulfills pvuv.ai requests locally with an empty
-response so the check does not pollute production statistics.
+script tag; the Astro dev server contains zero. `npm run preview` serves a production
+build through Wrangler, so it will load pvuv.ai and can record a visit — use `npm run dev`
+for ordinary local browsing. The Playwright visual check fulfills pvuv.ai requests locally
+with an empty response so the check does not pollute production statistics.
 
 **Privacy disclosure (resolved 2026-12-07):** the Privacy page now states that
 PayoutSnap uses pvuv.ai, lists the data pvuv.ai collects, explains the keyed IP/network
@@ -147,11 +157,11 @@ For a routine rate change, edit **only** `src/data/ebay-fees-us.ts`:
 2. `effectiveDate`
 3. `sourceUrl`
 
-Push to the production branch. Cloudflare Pages rebuilds and deploys automatically;
-**do not change `src/lib/calc-ebay.ts` or the calculation order for a rate change.**
-The eBay calculator page copy, FAQ numbers, generated `llms.txt`, and the focused calculator
-page derive from this data file. If category rules or category counts change,
-also regenerate the OG images with `npm run og` and re-run the checks.
+Push to the connected Workers Git branch, or run `npm run deploy`; the Workers build
+rebuilds and deploys. **Do not change `src/lib/calc-ebay.ts` or the calculation order for
+a rate change.** The eBay calculator page copy, FAQ numbers, generated `llms.txt`, and the
+focused calculator page derive from this data file. If category rules or category counts
+change, also regenerate the OG images with `npm run og` and re-run the checks.
 
 `LEGAL_LAST_UPDATED_ISO` remains the content date used by Terms and by the Privacy
 hero/schema. The Privacy footer month is generated from the build date, as requested.
@@ -163,13 +173,12 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 - Production build: 6 HTML pages + single `sitemap.xml` with 5 URLs, each carrying the
   build-date `lastmod`
 - Global `verify-seo.mjs` with `/ebay-fee-calculator/` as a core page: **53/53 PASS** on
-  both the local production preview and the live Pages deployment
-- Lighthouse on the inner page (local production preview, mobile default, pvuv.ai blocked):
+  the local Wrangler static-assets preview
+- Wrangler local route checks: the seven checks in `DEPLOY.md` pass, including a one-hop
+  **301** from `/ebay-fee-calculator` to `/ebay-fee-calculator/` and the project's own
+  404 page
+- Lighthouse on the inner page (local Wrangler preview, mobile default, pvuv.ai blocked):
   Performance 100, Accessibility 100, Best Practices 100, SEO 100
-- Live Pages deployment: `https://payoutsnap.pages.dev` and
-  `https://589072d5.payoutsnap.pages.dev` return HTTP 200; `_headers` security headers are
-  present; `robots.txt`, `llms.txt`, and `sitemap.xml` are served as their correct content
-  types. The custom domains are still pending DNS.
 - Verifier core checks: 6 visible FAQs match the FAQPage JSON-LD; the rate table has
   `id="rate-table"`, 11 non-Store rows, the 2026-12-07 check date, and official eBay source
   links
@@ -192,18 +201,19 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
   Payout`). Both are implemented, so the inner page is the only page whose `og:title`
   and `<title>` differ; the other five pages match. A strict empty-difference check
   requires choosing one string.
-- **Custom domains are pending:** `payoutsnap.com` and `www.payoutsnap.com` are attached
-  to the Pages project, but Cloudflare reports `CNAME record not set`. Add proxied CNAME
-  records for both hostnames to `payoutsnap.pages.dev`, then configure `www` → apex 301
-  and Always Use HTTPS. Until then, use the `pages.dev` URL and do not submit the domain
-  as final to search engines.
-- **No Pages Git integration:** the first deployment was a direct `dist` upload. Pushes
-  to GitHub do not deploy automatically until the repository is connected to the Pages
-  project.
+- **Workers production console deployment is pending:** the Workers project, Git
+  connection, custom domain, www redirect, and production deployment must be created
+  manually in the Cloudflare dashboard. `DEPLOY.md` has the exact checklist.
+- **Node version deviation:** the brief requested `NODE_VERSION=20`, but Wrangler 4.171
+  requires Node 22.12+ and the newest Node-20-compatible Wrangler cannot support
+  `compatibility_date: "2026-12-07"`. The local checks use Node 22; the console must use
+  `NODE_VERSION=22`.
+- **Existing Pages project:** an earlier workspace attempt created `payoutsnap` as a
+  Pages project. Its pending custom domains were detached; it is not used here. Do not
+  create another Pages project. Delete it only with explicit confirmation.
 - GSC/Bing submissions, the pvuv.ai dashboard domain list, and external delivery to
   `feedback@payoutsnap.com` have not been executed/verified in this environment. Use
-  `DEPLOY-CHECKLIST.md` and mark each item only after completing it in the relevant
-  console.
+  `DEPLOY.md` and mark each item only after completing it in the relevant console.
 
 ## Official worked examples
 
@@ -218,9 +228,9 @@ them from the two eBay source pages and records the published figures verbatim:
 the published $21.60 fee because eBay does not publish the pre-tax/tax split for that
 order.
 
-See `DEPLOY.md` for the Cloudflare Pages, domain, Search Console/Bing, pvuv.ai domain,
-and 14-day launch-freeze checklist, and `DEPLOY-CHECKLIST.md` for the tick-box version
-including the external `feedback@payoutsnap.com` delivery test.
+See `DEPLOY.md` for the Workers, Git integration, domain, Search Console/Bing, pvuv.ai
+domain, and first-production-flight checklist, including the external
+`feedback@payoutsnap.com` delivery test.
 
 ## Launch blockers
 
@@ -235,5 +245,7 @@ Resolved in this pass:
 - [x] Inner page title changed to the requested 2026 title while preserving the existing
       H1, URL, canonical, and OG image
 
-See `CLAUDE.md` → “上线前必须处理”. The remaining launch items include confirmation of eBay’s actual effective dates, the truncated About-page requirements, the business model, and the production Cloudflare Pages deployment. Section 6 of the brief should still be compared against the
-reconstructed official cases when the original text is available.
+See `CLAUDE.md` → “上线前必须处理”. The remaining launch items include confirmation of
+eBay’s actual effective dates, the truncated About-page requirements, the business model,
+and the production Cloudflare Workers deployment. Section 6 of the brief should still be
+compared against the reconstructed official cases when the original text is available.

@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-07 — Workers static-assets deployment setup
+
+- Added `wrangler.jsonc` for Cloudflare Workers static assets with
+  `force-trailing-slash`, `404-page`, and `compatibility_date: "2026-12-07"`.
+  No `main`, no asset binding, no `@astrojs/cloudflare` adapter, and no Pages project.
+- Added explicit one-hop **301** rules in `public/_redirects` for the four non-slash public
+  paths; Workers' built-in trailing-slash redirect is a 307.
+- Changed `npm run preview` to `npm run build && wrangler dev` and added
+  `npm run deploy` as `npm run build && wrangler deploy`; Wrangler 4.171 is now a
+  devDependency.
+- Local Wrangler checks passed: all six pages, the custom 404 page, one-hop 301s,
+  robots/sitemap, and no `/cdn-cgi/` listing.
+- Node 22.12+ is required by current Wrangler. The requested `NODE_VERSION=20` cannot run
+  Wrangler 4.171 while honoring `compatibility_date: 2026-12-07`; use `NODE_VERSION=22`.
+- Detached the two pending custom domains from the earlier unused Pages project so they do
+  not block the Workers domain. The Pages project itself is left for explicit cleanup.
+- No calculation logic, rate data, or page templates changed.
+- Updated `DEPLOY.md` and `DEPLOY-CHECKLIST.md` with the Workers console steps and manual
+  GSC/Bing/pvuv/email checks.
+
 ## 2026-12-07 — post-launch rate and metadata corrections
 
 - Added **Women's bags & handbags** as an 11th non-Store category: 15% when the

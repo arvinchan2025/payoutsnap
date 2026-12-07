@@ -1,80 +1,55 @@
-# PayoutSnap deployment checklist
+# PayoutSnap Workers deployment checklist
 
-Mark each item only after it is done in the Cloudflare / Google / Bing / pvuv.ai consoles.
+The canonical procedure is in `DEPLOY.md`. Every Cloudflare/GSC/Bing/pvuv.ai action
+below is **manual**.
 
-## Completed in this session
+## Local verification (agent-completed)
 
-- [x] Cloudflare Pages project `payoutsnap` created (direct upload, not a Worker).
-- [x] Production branch `main`; `npm run build` passed with 6 HTML pages and a single
-      `sitemap.xml`; 46 tests passed.
-- [x] Production deployment uploaded:
-      https://payoutsnap.pages.dev (alias) and
-      https://589072d5.payoutsnap.pages.dev.
-- [x] Live `verify-seo.mjs`: 53/53; `_headers` security headers present.
-- [x] GitHub repository pushed: https://github.com/arvinchan2025/payoutsnap.
+- [x] `wrangler.jsonc` uses Workers static assets; no `main`, no binding, no Pages.
+- [x] Node 22.12+ runtime used for Wrangler 4.171. (`NODE_VERSION=20` cannot run current
+      Wrangler and cannot support `compatibility_date: 2026-12-07`.)
+- [x] `npm run build` passes: 46 tests, 6 HTML pages, 5-URL sitemap with build-date
+      `lastmod`.
+- [x] `wrangler dev` on `127.0.0.1:8787` passes the seven route/content checks, including
+      the one-hop 301 for `/ebay-fee-calculator` and the custom 404 page.
+- [x] `astro check`: 0 errors.
+- [x] `verify-seo.mjs`: 53/53 against the local Wrangler preview.
+- [x] Lighthouse inner page: Performance/Accessibility/Best Practices/SEO all 100.
 
-## Manual console work
+## Cloudflare console (manual)
 
-- [ ] Cloudflare Pages project → **Connect Git** (the initial deploy was a direct upload;
-      GitHub pushes will not deploy automatically until this is connected).
-- [ ] Build command: `npm run build`
-- [ ] Output directory: `dist`
-- [ ] Environment variable `NODE_VERSION=20`
-- [ ] **Bare domain `payoutsnap.com` is the primary hostname.**
-- [ ] Add **proxied CNAME** records for the apex and `www`:
-      - `payoutsnap.com` → `payoutsnap.pages.dev`
-      - `www.payoutsnap.com` → `payoutsnap.pages.dev`
-      Cloudflare currently reports `CNAME record not set` for both attached custom
-      domains; certificate validation is pending.
-- [ ] `www.payoutsnap.com` has a permanent **301** redirect to
-      `https://payoutsnap.com/` (Cloudflare Redirect Rule or equivalent).
-- [ ] **Always Use HTTPS** is enabled in Cloudflare.
-- [ ] Cloudflare SSL/TLS mode is valid for the Pages custom domain after the CNAMEs
-      validate.
-- [ ] In Google Search Console, create/verify the **Domain property**
-      `sc-domain:payoutsnap.com`.
-- [ ] Submit `https://payoutsnap.com/sitemap.xml` in GSC.
-- [ ] Use URL Inspection → **Request indexing** for
-      `https://payoutsnap.com/ebay-fee-calculator/`.
-- [ ] Add and verify the site in **Bing Webmaster Tools**, then submit the same sitemap.
-- [ ] In the **pvuv.ai dashboard**, the site's allowed-domain list contains both
-      `payoutsnap.com` and `www.payoutsnap.com`.
-- [ ] Send a test message from an external mailbox to `feedback@payoutsnap.com`;
-      confirm it is received/forwarded. This is an **external delivery test**, not a
-      code check.
+- [ ] Workers & Pages → Create → Workers → Connect to Git → repository
+      `arvinchan2025/payoutsnap`.
+- [ ] Build command: `npm run build`.
+- [ ] Deploy command: `npx wrangler deploy`.
+- [ ] Root directory: `/`.
+- [ ] Environment variable: `NODE_VERSION=22` (required by Wrangler 4.171; see
+      `DEPLOY.md`).
+- [ ] Preview deployment created; run all seven checks against the preview URL.
+- [ ] Production deployment published only after the preview passes.
+- [ ] Settings → Domains & Routes → add `payoutsnap.com`.
+- [ ] Add the `www.payoutsnap.com` → `https://payoutsnap.com` 301 Redirect Rule, preserving
+      path and query string.
+- [ ] SSL/TLS → Edge Certificates → Always Use HTTPS enabled.
+- [ ] No extra rewrite rule stacks a second redirect.
 
-## Production checks after DNS is live
+## Cleanup (manual / confirmation required)
 
-- [ ] `https://payoutsnap.com/` returns 200 and the hub page renders.
-- [ ] `https://payoutsnap.com/ebay-fee-calculator/` returns 200; rate table and 6 FAQs
-      render.
-- [ ] `https://payoutsnap.com/about/`, `/privacy/`, `/terms/` return 200.
-- [ ] `https://payoutsnap.com/robots.txt` is `text/plain` and contains
-      `Sitemap: https://payoutsnap.com/sitemap.xml`.
-- [ ] `https://payoutsnap.com/sitemap.xml` is XML and contains exactly five trailing-slash
-      URLs (home, eBay calculator, about, privacy, terms).
-- [ ] `/ebay-fee-calculator/` is the page listed for `eBay Fee Calculator` in the
-      sitemap; `/` remains the fee-calculator hub.
-- [ ] pvuv.ai script loads once on all six HTML pages and is not rewritten to `/_astro/`.
-- [ ] pvuv.ai does **not** load on `npm run dev` (local development).
-- [ ] No console errors; 375 px and desktop have no horizontal overflow.
-- [ ] Run the project verifier against production:
+- [ ] An earlier workspace attempt created a Pages project named `payoutsnap`. Its pending
+      custom domains have been detached. The project is not used by Workers. Delete it
+      only after confirming that its `pages.dev` deployment is no longer needed.
+- [ ] Do not create another Pages project.
 
-```bash
-node ~/.claude/scripts/verify-seo.mjs https://payoutsnap.com \
-  https://payoutsnap.com/ebay-fee-calculator/ \
-  https://payoutsnap.com/about/ https://payoutsnap.com/privacy/ \
-  https://payoutsnap.com/terms/ \
-  --core https://payoutsnap.com/ebay-fee-calculator/ --source .
-```
+## First production hour (manual)
 
-- [ ] Verifier reports PASS; homepage has Organization + WebApplication/SoftwareApplication,
-      no FAQPage, no rate table, and an H1 without `eBay Fee Calculator`.
-- [ ] Verifier reports 0 broken internal links and 0 `on the homepage` anchor violations.
-- [ ] GSC/Bing have no immediate fatal coverage errors.
-
-## First 14 days
-
-- [ ] Do not change page titles, H1s, or URL structure for 14 days after launch.
-- [ ] Watch indexing, pvuv.ai bot share, Search Console coverage, and Bing coverage.
-- [ ] Fix only factual errors, one variable at a time.
+- [ ] pvuv.ai dashboard: allowed domains include both `payoutsnap.com` and
+      `www.payoutsnap.com`.
+- [ ] GSC Domain property `sc-domain:payoutsnap.com` verified; sitemap submitted; `/` and
+      `/ebay-fee-calculator/` requested for indexing.
+- [ ] Bing Webmaster Tools: site verified and sitemap submitted.
+- [ ] External mailbox sends a message to `feedback@payoutsnap.com` and receives it.
+- [ ] `curl -I https://payoutsnap.com/ebay-fee-calculator` is a one-hop 301 to the
+      trailing-slash URL.
+- [ ] `curl -I https://www.payoutsnap.com/ebay-fee-calculator/` is a one-hop 301 to the
+      bare-domain URL.
+- [ ] `/cdn-cgi/` exposes no directory listing.

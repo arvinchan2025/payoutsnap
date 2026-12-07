@@ -1,0 +1,29 @@
+{
+  // Use the schema shipped with the pinned Wrangler version.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "payoutsnap",
+
+  // Use the deployment date, not a future date. Cloudflare Workers requires
+  // compatibility_date; this pins runtime behavior for the static-assets Worker.
+  "compatibility_date": "2026-12-07",
+
+  "assets": {
+    // Astro's static build output. There is no Worker script and no binding:
+    // Workers serves these files directly.
+    "directory": "./dist",
+
+    // The site publishes and links only trailing-slash URLs. Workers' default
+    // "auto-trailing-slash" would add/remove slashes and emit unnecessary
+    // redirects. This setting makes the non-slash forms resolve to the five
+    // canonical trailing-slash URLs/all internal links. The explicit
+    // public/_redirects rules supply 301 for the known paths (Workers' built-in
+    // slash normalization uses 307, so the static rules are needed for the
+    // required permanent redirect behavior).
+    "html_handling": "force-trailing-slash",
+
+    // Workers does not automatically discover Pages' dist/404.html. Without
+    // this setting it returns Cloudflare's plain-text 404 instead of this
+    // project's custom 404 page. "404-page" serves dist/404.html.
+    "not_found_handling": "404-page"
+  }
+}
