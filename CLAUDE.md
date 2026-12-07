@@ -72,13 +72,19 @@
 - [ ] 重设备任务书只列 3%，但 eBay Seller Center 的完整规则是 3%（≤ $15,000）+
       0.5%（超出）。数据文件、计算器与内页表格已按官方两档实现；上线前确认产品/任务书
       接受这一口径。
-- [ ] 部署到 Cloudflare Pages，绑定域名，配置 `www` → 裸域与 `http` → `https` 的 301，
-      提交 sitemap 到 Google Search Console / Bing Webmaster Tools，并确认 `_headers`
-      在 Pages 生效。
-- [ ] 按 `DEPLOY-CHECKLIST.md` 完成 Cloudflare / GSC / Bing / pvuv.ai 控制台操作，并从
-      外部邮箱向 `feedback@payoutsnap.com` 发信确认转发；这些均无法在本环境验证。
-- [ ] 使用真实生产域名复跑全局 `verify-seo.mjs`（本地 preview 53/53；生产 CDN 的
-      Content-Type、301、缓存行为仍需确认）。
+- [x] 创建 Cloudflare Pages 项目 `payoutsnap` 并完成生产部署（直接上传 `dist`）：
+      https://payoutsnap.pages.dev 与 https://589072d5.payoutsnap.pages.dev；线上
+      `verify-seo.mjs` 53/53，`_headers` 生效。
+- [ ] 为 `payoutsnap.com` 与 `www.payoutsnap.com` 添加指向 `payoutsnap.pages.dev` 的
+      代理 CNAME；当前 Cloudflare 报 `CNAME record not set`，证书与域名验证仍 pending。
+- [ ] 域名验证后配置 `www` → 裸域与 `http` → `https` 的 301、Always Use HTTPS，提交
+      sitemap 到 Google Search Console / Bing Webmaster Tools。
+- [ ] 接通 Cloudflare Pages 与 GitHub 仓库的 Git integration；当前为直接上传，GitHub
+      push 不会自动重新部署。
+- [ ] 按 `DEPLOY-CHECKLIST.md` 完成 GSC / Bing / pvuv.ai 控制台操作，并从外部邮箱向
+      `feedback@payoutsnap.com` 发信确认转发；这些均无法在本环境验证。
+- [ ] 使用 `https://payoutsnap.com` 复跑全局 `verify-seo.mjs`（当前 pages.dev 53/53；
+      域名 DNS、证书、301、缓存行为仍需确认）。
 - [x] 调整全局验证器为项目配置：首页 Organization + WebApplication/SoftwareApplication、
       禁止 FAQPage/费率表、H1 不含核心词；内页 WebApplication + FAQPage、FAQ ≥ 6、
       费率表 id/核对日期/官方来源、H1 含核心词；并检查内链目标与 “on the homepage”

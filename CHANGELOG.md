@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-07 — Cloudflare Pages deployment
+
+- Created the `payoutsnap` Cloudflare Pages project and uploaded the production
+  `dist` build directly.
+- Live URLs: https://payoutsnap.pages.dev and
+  https://589072d5.payoutsnap.pages.dev. Live `verify-seo.mjs`: 53/53.
+- Attached `payoutsnap.com` and `www.payoutsnap.com` as custom domains; both remain
+  pending until proxied CNAME records point to `payoutsnap.pages.dev`. `www` → apex 301
+  and Always Use HTTPS still need to be configured after validation.
+- The Pages project is a direct upload, not a GitHub Git integration; future GitHub
+  pushes will not deploy automatically until connected.
+- No application code, rate data, or copy changed for the deployment.
+
 ## 2026-12-07 — rate table, six FAQs, title, and verifier rules
 
 - Added the complete individual-seller rate table to `/ebay-fee-calculator/#rate-table`:

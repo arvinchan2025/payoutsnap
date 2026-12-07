@@ -2,19 +2,35 @@
 
 Mark each item only after it is done in the Cloudflare / Google / Bing / pvuv.ai consoles.
 
+## Completed in this session
+
+- [x] Cloudflare Pages project `payoutsnap` created (direct upload, not a Worker).
+- [x] Production branch `main`; `npm run build` passed with 6 HTML pages and a single
+      `sitemap.xml`; 43 tests passed.
+- [x] Production deployment uploaded:
+      https://payoutsnap.pages.dev (alias) and
+      https://589072d5.payoutsnap.pages.dev.
+- [x] Live `verify-seo.mjs`: 53/53; `_headers` security headers present.
+- [x] GitHub repository pushed: https://github.com/arvinchan2025/payoutsnap.
+
 ## Manual console work
 
-- [ ] **Cloudflare Pages project created** (not a Worker). Repository connected.
+- [ ] Cloudflare Pages project → **Connect Git** (the initial deploy was a direct upload;
+      GitHub pushes will not deploy automatically until this is connected).
 - [ ] Build command: `npm run build`
 - [ ] Output directory: `dist`
 - [ ] Environment variable `NODE_VERSION=20`
-- [ ] Production branch set to the deployment branch (for example `main`)
-- [ ] First production build succeeds (6 HTML pages, `dist/sitemap.xml`, no `functions/`).
 - [ ] **Bare domain `payoutsnap.com` is the primary hostname.**
-- [ ] `www.payoutsnap.com` is attached and a permanent **301** redirect points to
-      `https://payoutsnap.com/`.
+- [ ] Add **proxied CNAME** records for the apex and `www`:
+      - `payoutsnap.com` → `payoutsnap.pages.dev`
+      - `www.payoutsnap.com` → `payoutsnap.pages.dev`
+      Cloudflare currently reports `CNAME record not set` for both attached custom
+      domains; certificate validation is pending.
+- [ ] `www.payoutsnap.com` has a permanent **301** redirect to
+      `https://payoutsnap.com/` (Cloudflare Redirect Rule or equivalent).
 - [ ] **Always Use HTTPS** is enabled in Cloudflare.
-- [ ] Cloudflare SSL/TLS mode is valid for the Pages custom domain.
+- [ ] Cloudflare SSL/TLS mode is valid for the Pages custom domain after the CNAMEs
+      validate.
 - [ ] In Google Search Console, create/verify the **Domain property**
       `sc-domain:payoutsnap.com`.
 - [ ] Submit `https://payoutsnap.com/sitemap.xml` in GSC.

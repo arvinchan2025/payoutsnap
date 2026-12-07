@@ -91,9 +91,17 @@ The calculation order is fixed:
 - No Cloudflare analytics, Web Analytics, or dashboard data is read by the app. Do not
   add analytics-driven logic. The only third-party script is pvuv.ai (visit statistics),
   injected in production only; it is never used by the calculator or page rendering.
-- **Deployment status:** the Pages project has not been created from this environment
-  (no Cloudflare credentials). The build output and configuration above are ready; the
-  production deployment itself is still to be performed.
+- **Deployment status (2026-12-07):** the `payoutsnap` Pages project was created and the
+  first production deployment was uploaded directly from `dist`:
+  - https://payoutsnap.pages.dev (production alias)
+  - https://589072d5.payoutsnap.pages.dev (deployment URL)
+  - `payoutsnap.com` and `www.payoutsnap.com` are attached to the Pages project, but
+    both are still **pending** because the zone has no CNAME record yet. Add proxied
+    CNAME records for both hostnames to `payoutsnap.pages.dev`, then configure the
+    `www` → apex 301 and Always Use HTTPS rules.
+  - This was a direct upload, not a Git integration. The GitHub repository is not
+    connected to the Pages project yet; future deployments need either a new upload or
+    a Pages Git integration.
 
 ### Visit analytics (pvuv.ai)
 
@@ -151,7 +159,11 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 - `npx vitest run`: 43 passed, 0 todo
 - Production build: 6 HTML pages + single `sitemap.xml` with 5 URLs
 - Global `verify-seo.mjs` with `/ebay-fee-calculator/` as a core page: **53/53 PASS** on
-  the production preview, using the new project rules in `seo-verify.config.json`
+  both the local production preview and the live Pages deployment
+- Live Pages deployment: `https://payoutsnap.pages.dev` and
+  `https://589072d5.payoutsnap.pages.dev` return HTTP 200; `_headers` security headers are
+  present; `robots.txt`, `llms.txt`, and `sitemap.xml` are served as their correct content
+  types. The custom domains are still pending DNS.
 - Verifier core checks: 6 visible FAQs match the FAQPage JSON-LD; the rate table has
   `id="rate-table"`, the 2026-12-07 check date, and an official eBay source link
 - Internal links: 73 checked, **0 broken**; no “on the homepage” anchor violations
@@ -167,10 +179,18 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 
 ## Known issues
 
-- Cloudflare deployment, `www` redirects, GSC/Bing submissions, the pvuv.ai dashboard
-  domain list, and external delivery to `feedback@payoutsnap.com` have not been
-  executed/verified in this environment. Use `DEPLOY-CHECKLIST.md` and mark each item
-  only after completing it in the relevant console.
+- **Custom domains are pending:** `payoutsnap.com` and `www.payoutsnap.com` are attached
+  to the Pages project, but Cloudflare reports `CNAME record not set`. Add proxied CNAME
+  records for both hostnames to `payoutsnap.pages.dev`, then configure `www` → apex 301
+  and Always Use HTTPS. Until then, use the `pages.dev` URL and do not submit the domain
+  as final to search engines.
+- **No Pages Git integration:** the first deployment was a direct `dist` upload. Pushes
+  to GitHub do not deploy automatically until the repository is connected to the Pages
+  project.
+- GSC/Bing submissions, the pvuv.ai dashboard domain list, and external delivery to
+  `feedback@payoutsnap.com` have not been executed/verified in this environment. Use
+  `DEPLOY-CHECKLIST.md` and mark each item only after completing it in the relevant
+  console.
 
 ## Official worked examples
 
