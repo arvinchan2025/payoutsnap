@@ -90,7 +90,10 @@
 - [x] 新增 `wrangler.jsonc`（Workers static assets；无 `main`、无 binding）、
       `public/_redirects`（四条 301）以及 `npm run preview` / `npm run deploy`。
       本地 `wrangler dev` 七项检查通过；46 个测试全部通过。
-- [ ] 在 Cloudflare 后台按 `DEPLOY.md` 创建 Workers、连接 Git、设置
+- [x] 创建并部署 Worker `payoutsnap`（`wrangler deploy`，版本
+      `520fe72d-52fc-4403-9ec4-a8c94c407c1f`，`workers_dev: true`）；workers.dev
+      域名在本机网络无法解析/连接，外部检查待人工完成。
+- [ ] 在 Cloudflare 后台按 `DEPLOY.md` 连接 Workers Git integration、设置
       `NODE_VERSION=22`（当前 Wrangler 4.171 需要 22.12+，任务书的 20 无法运行当前
       Wrangler 并同时支持 compatibility_date 2026-12-07）、部署 Preview 后再发布
       Production。全部为人工控制台操作。

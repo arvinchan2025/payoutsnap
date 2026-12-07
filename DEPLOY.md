@@ -4,6 +4,12 @@ This project deploys the Astro `dist/` output as **Workers static assets**. It d
 not create or use a Pages project. There is no Worker script, no `main` entry, no
 `assets.binding`, no adapter, and no Pages Functions.
 
+**Current state (2026-12-07):** the Worker `payoutsnap` was deployed with
+`wrangler deploy` (version `520fe72d-52fc-4403-9ec4-a8c94c407c1f`) at
+`https://payoutsnap.arvinchan2023.workers.dev`. This local network cannot resolve/reach
+the workers.dev hostname, so external checks are pending. The custom domain is not
+attached yet; the console steps below remain manual.
+
 ## Runtime prerequisite
 
 **Use Node.js 22.12 or newer.** The current Wrangler (`4.171.0`) requires
@@ -104,6 +110,8 @@ curl -I https://www.payoutsnap.com/ebay-fee-calculator/
 - `assets.html_handling`: `force-trailing-slash`
 - `assets.not_found_handling`: `404-page`
 - `compatibility_date`: `2026-12-07`
+- `workers_dev: true`: keeps the smoke-test URL available while the custom domain is
+  configured
 
 There is no `main` key and no `assets.binding`. `@astrojs/cloudflare` is not installed;
 Astro still builds static output.

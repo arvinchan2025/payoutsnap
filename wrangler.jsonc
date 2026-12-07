@@ -3,6 +3,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "payoutsnap",
 
+  // Keep the default workers.dev URL available for post-deploy smoke checks.
+  // The production custom domain is added separately in Cloudflare.
+  "workers_dev": true,
+
   // Use the deployment date, not a future date. Cloudflare Workers requires
   // compatibility_date; this pins runtime behavior for the static-assets Worker.
   "compatibility_date": "2026-12-07",

@@ -12,6 +12,12 @@
   devDependency.
 - Local Wrangler checks passed: all six pages, the custom 404 page, one-hop 301s,
   robots/sitemap, and no `/cdn-cgi/` listing.
+- Deployed the Worker `payoutsnap` with `wrangler deploy` (version
+  `520fe72d-52fc-4403-9ec4-a8c94c407c1f`). The workers.dev URL is
+  `https://payoutsnap.arvinchan2023.workers.dev`; it is not reachable from this local
+  network, so external/live checks remain pending. The custom domain is not attached yet.
+- Added `workers_dev: true` so the smoke-test URL remains available while the custom
+  domain is configured in Cloudflare.
 - Node 22.12+ is required by current Wrangler. The requested `NODE_VERSION=20` cannot run
   Wrangler 4.171 while honoring `compatibility_date: 2026-12-07`; use `NODE_VERSION=22`.
 - Detached the two pending custom domains from the earlier unused Pages project so they do

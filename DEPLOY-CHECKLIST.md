@@ -15,6 +15,10 @@ below is **manual**.
 - [x] `astro check`: 0 errors.
 - [x] `verify-seo.mjs`: 53/53 against the local Wrangler preview.
 - [x] Lighthouse inner page: Performance/Accessibility/Best Practices/SEO all 100.
+- [x] Worker deployed with `wrangler deploy`; version
+      `520fe72d-52fc-4403-9ec4-a8c94c407c1f` at
+      `https://payoutsnap.arvinchan2023.workers.dev`. The local network cannot reach the
+      workers.dev hostname, so external smoke checks are pending.
 
 ## Cloudflare console (manual)
 
