@@ -10,6 +10,12 @@ not create or use a Pages project. There is no Worker script, no `main` entry, n
 the workers.dev hostname, so external checks are pending. The custom domain is not
 attached yet; the console steps below remain manual.
 
+An attempted `wrangler deploy --domains payoutsnap.com` was rejected with Cloudflare code
+`100117`: the hostname already has externally managed A/CNAME records. Remove or replace
+those records in DNS before attaching the Worker custom domain. The OAuth session used
+for deployment has Workers write but not DNS write, so this cleanup must be done in the
+Cloudflare dashboard or with a DNS-capable API token.
+
 ## Runtime prerequisite
 
 **Use Node.js 22.12 or newer.** The current Wrangler (`4.171.0`) requires

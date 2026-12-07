@@ -97,9 +97,11 @@
       `NODE_VERSION=22`（当前 Wrangler 4.171 需要 22.12+，任务书的 20 无法运行当前
       Wrangler 并同时支持 compatibility_date 2026-12-07）、部署 Preview 后再发布
       Production。全部为人工控制台操作。
-- [ ] 在 Workers Settings → Domains & Routes 绑定 `payoutsnap.com`；为
-      `www.payoutsnap.com` 建一条到裸域、保留路径的 301 Redirect Rule，并开启
-      Always Use HTTPS。
+- [ ] 在 Workers Settings → Domains & Routes 绑定 `payoutsnap.com`；当前尝试返回
+      Cloudflare `100117`（hostname 已有 externally managed A/CNAME records），需先
+      在 DNS 中删除/替换这些记录。当前 OAuth 无 DNS 写权限，必须在控制台或使用
+      带 DNS 权限的 API Token 完成。随后为 `www.payoutsnap.com` 建到裸域、保留路径的
+      301 Redirect Rule，并开启 Always Use HTTPS。
 - [ ] 处理早先工作区误建的 `payoutsnap` Pages 项目：其两个 pending custom domain
       已从 Pages 解绑；项目本身仍未删除，需在确认不再使用后手动删除。不要新建
       Pages 项目，也不要使用 Pages 部署。

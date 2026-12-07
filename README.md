@@ -213,7 +213,9 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
   Git integration, custom-domain attachment, `www` 301, and final production console
   review must be done manually in the Cloudflare dashboard. The workers.dev hostname is
   not reachable from this local network, so external response checks are also pending.
-  `DEPLOY.md` has the exact checklist.
+  A `wrangler deploy --domains payoutsnap.com` attempt returned code `100117` because the
+  hostname has externally managed A/CNAME records; remove or replace those records before
+  attaching the Worker custom domain. `DEPLOY.md` has the exact checklist.
 - **Node version deviation:** the brief requested `NODE_VERSION=20`, but Wrangler 4.171
   requires Node 22.12+ and the newest Node-20-compatible Wrangler cannot support
   `compatibility_date: "2026-12-07"`. The local checks use Node 22; the console must use
