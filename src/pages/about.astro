@@ -1,0 +1,221 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  EBAY_FEE_SOURCES,
+  INSERTION_FEE,
+  NON_STORE_CATEGORY_KEYS,
+  NON_STORE_RATES,
+  STORE_CATEGORY_KEYS,
+} from '../data/ebay-fees-us';
+import {
+  BRAND_DEFINITION,
+  FEEDBACK_HREF,
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_ISO,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+
+const title = 'About PayoutSnap | Independent eBay Fee Calculator';
+const description =
+  'PayoutSnap is an independent eBay fee calculator for U.S. sellers. See how we source rates, when we update them, and why sales tax stays out of payouts.';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  description: BRAND_DEFINITION,
+  knowsAbout: [
+    'eBay seller fees',
+    'eBay final value fees',
+    'eBay Store subscription rates',
+    'eBay sales tax handling',
+    'eBay seller payout calculations',
+  ],
+};
+
+const aboutPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: title,
+  url: absoluteUrl(PATHS.about),
+  description,
+  isPartOf: {
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  about: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+};
+
+const standardRule = NON_STORE_RATES.most_categories.rule;
+if (standardRule.kind !== 'tiered' || !standardRule.tiers[0]) {
+  throw new Error('Standard eBay rate must start with a tier.');
+}
+const standardFirstRate = standardRule.tiers[0].ratePct;
+
+const nonStoreCount = NON_STORE_CATEGORY_KEYS.length;
+const storeCount = STORE_CATEGORY_KEYS.length;
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.about}
+  ogImage={OG_IMAGES[PATHS.about]}
+  jsonLd={[organizationSchema, aboutPageSchema]}
+  breadcrumbs={[{ name: 'About', path: PATHS.about }]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">About the tool</p>
+      <h1>About PayoutSnap</h1>
+      <p class="lede">
+        {BRAND_DEFINITION} It is built for U.S. sellers who want a straight
+        answer before they list, not a range and not a guess.
+      </p>
+      <p class="updated">
+        Rates last checked <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>
+      </p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="prose">
+      <h2>Why this calculator exists</h2>
+      <p>
+        eBay fee pages are dense, category rules change, and the number people
+        remember &mdash; {standardFirstRate}% &mdash; is only one part of the calculation.
+        Shipping charged to the buyer is included in the fee base. Sales tax is
+        included in the fee base too, then removed from the seller&rsquo;s
+        payout. A calculator that ignores either detail gives a confidently
+        wrong answer.
+      </p>
+      <p>
+        PayoutSnap keeps the whole calculation in one place. You enter the
+        price, shipping, tax, category, and optional costs. The page shows the
+        final value fee, the per-order fee, any promoted listings fee, the
+        sales tax that was never yours, the payout eBay sends to your bank, and
+        the profit left after your own costs.
+      </p>
+
+      <h2>How the rates are checked</h2>
+      <p>
+        Every rate lives in one data file in the site source. Each record
+        carries a rate date and a category key. The table currently covers{' '}
+        {nonStoreCount} individual-seller categories and {storeCount} eBay
+        Store categories. Rates were checked against two eBay pages on{' '}
+        {RATES_CHECKED_LABEL}:
+      </p>
+      <ul>
+        <li>
+          <a
+            href={EBAY_FEE_SOURCES.sellerCenter}
+            rel="noopener"
+            target="_blank"
+          >
+            eBay Seller Center: start selling on eBay
+          </a>
+        </li>
+        <li>
+          <a
+            href={EBAY_FEE_SOURCES.helpCenter}
+            rel="noopener"
+            target="_blank"
+          >
+            eBay Help Center: selling fees
+          </a>
+        </li>
+      </ul>
+      <p>
+        The calculator&rsquo;s arithmetic has an automated test suite covering
+        tiered rates, whole-amount thresholds, the sneaker exception, Store
+        fallback, sales tax, rounding, and seller costs. The suite also
+        reproduces the worked examples published on eBay&rsquo;s Seller Center
+        and Help Center fee pages, including a Store comparison. Tests help
+        catch arithmetic mistakes. They do not replace eBay&rsquo;s invoice,
+        which is the final authority on what you were charged.
+      </p>
+
+      <h2>What the calculator does</h2>
+      <ul>
+        <li>
+          Calculates U.S. single-item sales using the published final value fee
+          for the selected category.
+        </li>
+        <li>
+          Includes shipping charged to the buyer and sales tax in the fee base,
+          then subtracts the sales tax from your payout.
+        </li>
+        <li>
+          Switches between individual-seller and eBay Store rates. If a category
+          has no separate Store rate, it falls back to the non-Store rate and
+          says so.
+        </li>
+        <li>
+          Subtracts item cost, actual shipping cost, listing upgrades, and any
+          other listing fees to estimate net profit.
+        </li>
+      </ul>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>
+          It does not connect to your eBay account, read your orders, or upload
+          your sale details. All calculation happens in your browser.
+        </li>
+        <li>
+          It models a single-item order. Multi-item orders, quantity listings,
+          and combined shipping can produce different per-item fee results.
+        </li>
+        <li>
+          It does not estimate income tax, VAT, or any tax other than the sales
+          tax amount you enter.
+        </li>
+        <li>
+          It does not automatically count insertion fees. The first{' '}
+          {INSERTION_FEE.freeListingsPerMonth} listings per month are free on
+          eBay; after that, add the ${(INSERTION_FEE.perExtraListingCents / 100).toFixed(2)}-per-listing
+          charge to &ldquo;Other listing fees.&rdquo;
+        </li>
+        <li>
+          It does not cover categories outside the rate tables, eBay sites
+          outside the United States, or fees that eBay has changed since the
+          check date shown above.
+        </li>
+      </ul>
+
+      <h2>Independence and corrections</h2>
+      <p>
+        PayoutSnap is independent and is not affiliated with, endorsed by, or
+        sponsored by eBay Inc. The calculator is free to use, requires no
+        account, and currently carries no advertising or affiliate links. If
+        that changes, this page will say so.
+      </p>
+      <p>
+        If a rate or rule looks wrong, email{' '}
+        <a href={FEEDBACK_HREF}>PayoutSnap feedback</a> with the category, the
+        amount you tested, and the date. Corrections are checked against
+        eBay&rsquo;s published pages before the data file changes.
+      </p>
+
+      <div class="callout">
+        <p>
+          Ready to run a number?{' '}
+          <a href={PATHS.ebayFeeCalculator}>Open the eBay fee calculator</a>. You can also
+          read <a href={PATHS.privacy}>what stays in your browser</a> or the{' '}
+          <a href={PATHS.terms}>terms for using these estimates</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</Base>

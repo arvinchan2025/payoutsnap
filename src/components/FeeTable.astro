@@ -1,0 +1,134 @@
+---
+import {
+  NON_STORE_CATEGORY_KEYS,
+  NON_STORE_RATES,
+  RATES_EFFECTIVE_DATE,
+  STANDARD_PER_ORDER_FEE,
+  type EbayFeeRate,
+} from '../data/ebay-fees-us';
+import { formatCents } from '../lib/calc-ebay';
+import {
+  describeFeeRule,
+  formatRateThreshold,
+} from '../lib/describe-rate';
+
+const rates = NON_STORE_CATEGORY_KEYS.map((key) => NON_STORE_RATES[key]);
+
+const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+const perOrderThreshold = formatCents(
+  STANDARD_PER_ORDER_FEE.atOrBelowCents,
+);
+const standardPerOrder = `${perOrderLow} when the order total is ${perOrderThreshold} or less; ${perOrderHigh} above`;
+
+function perOrderLabel(rate: EbayFeeRate): string {
+  if (rate.perOrderFee === 'sneakers' && rate.rule.kind === 'sneakers') {
+    return `None at ${formatRateThreshold(
+      rate.rule.thresholdCents,
+    )}+; standard below`;
+  }
+  if (rate.perOrderFee === 'none') return 'None';
+  return standardPerOrder;
+}
+
+function notesFor(rate: EbayFeeRate): string {
+  switch (rate.rule.kind) {
+    case 'tiered':
+      return 'Tiered: each portion of the sale is charged at its own rate.';
+    case 'whole':
+      return `${rate.label} over ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}: the whole amount is charged at ${
+        rate.rule.aboveRatePct
+      }%, not just the part above ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}.`;
+    case 'sneakers':
+      return `At ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}+: ${rate.rule.atOrAboveRatePct}% of the whole sale and no per-order fee; below ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}: ${rate.rule.belowThresholdRatePct}% plus the standard per-order fee.`;
+    case 'flat':
+      return 'Flat rate on the total amount of the sale.';
+  }
+}
+
+const sourceUrls = [
+  ...new Set(rates.map((rate) => rate.sourceUrl)),
+];
+---
+
+<section class="section" id="rate-reference" aria-labelledby="rate-reference-title">
+  <div class="shell">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Rate reference</p>
+        <h2 id="rate-reference-title">eBay fee rates for individual sellers</h2>
+      </div>
+      <p>
+        The calculator uses the same published rates shown below. Store rates
+        switch on in the calculator when you enable the Store toggle.
+      </p>
+    </div>
+
+    <div class="table-card">
+      <p class="rate-intro">
+        Rates checked against eBay's official seller fee page on {RATES_EFFECTIVE_DATE}.
+      </p>
+      <p class="rate-intro">
+        eBay calculates the final value fee on the item price plus shipping plus
+        sales tax — so the fee is charged on money you never receive.
+      </p>
+
+      <table class="rate-table" id="rate-table">
+        <caption class="visually-hidden">
+          eBay individual-seller category rates, per-order fees, and rate
+          calculation notes
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Final value fee</th>
+            <th scope="col">Per-order fee</th>
+            <th scope="col">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rates.map((rate) => (
+              <tr>
+                <td class="category" data-label="Category">
+                  {rate.label}
+                </td>
+                <td data-label="Final value fee">
+                  {describeFeeRule(rate.rule)}
+                </td>
+                <td data-label="Per-order fee">
+                  {perOrderLabel(rate)}
+                </td>
+                <td class="notes" data-label="Notes">
+                  {notesFor(rate)}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="table-source" colspan="4">
+              Official source:
+              {
+                sourceUrls.map((url) => (
+                  <a href={url} rel="noopener" target="_blank">
+                    eBay Seller Center — seller fees
+                  </a>
+                ))
+              }
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</section>

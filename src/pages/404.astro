@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { OG_IMAGES, PATHS } from '../data/site';
+
+const title = 'Page not found | PayoutSnap';
+const description =
+  'That page does not exist. Use the PayoutSnap eBay fee calculator or read the rate methodology instead.';
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/404.html"
+  ogImage={OG_IMAGES[PATHS.home]}
+  noindex
+>
+  <div class="not-found shell">
+    <div class="not-found-inner">
+      <p class="eyebrow">404</p>
+      <h1>That page isn&rsquo;t here</h1>
+      <p>
+        The link may be old or mistyped. The calculator, rate tables, and
+        methodology are all still available.
+      </p>
+      <div class="button-row">
+        <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+          Open the eBay fee calculator
+        </a>
+        <a class="button button-ghost" href={PATHS.about}>
+          Read the rate methodology
+        </a>
+      </div>
+    </div>
+  </div>
+</Base>

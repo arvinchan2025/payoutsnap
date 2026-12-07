@@ -1,0 +1,267 @@
+---
+import ResultCard from './ResultCard.astro';
+import {
+  NON_STORE_CATEGORY_KEYS,
+  NON_STORE_RATES,
+  STORE_CATEGORY_KEYS,
+  STORE_RATES,
+  type EbayFeeRate,
+} from '../data/ebay-fees-us';
+import { calculateEbayFees } from '../lib/calc-ebay';
+
+const initialResult = calculateEbayFees({
+  itemPriceCents: 10_000,
+  shippingChargedCents: 0,
+  salesTaxCents: 0,
+  shippingCostCents: 0,
+  itemCostCents: 0,
+  category: 'most_categories',
+  hasStore: false,
+  promotedPct: 0,
+  otherListingFeesCents: 0,
+});
+
+const nonStoreRates = NON_STORE_CATEGORY_KEYS.map(
+  (key) => NON_STORE_RATES[key],
+);
+
+const storeRates = STORE_CATEGORY_KEYS.map((key) => STORE_RATES[key]).filter(
+  (rate): rate is EbayFeeRate => Boolean(rate),
+);
+---
+
+<section class="calculator-section" id="calculator" aria-labelledby="calculator-title">
+  <div class="shell">
+    <div class="calculator-heading">
+      <h2 id="calculator-title">Calculate your payout</h2>
+      <p>Live results · no account · nothing uploaded</p>
+    </div>
+
+    <div class="calculator-card">
+      <form class="calculator-form" id="fee-calculator" novalidate>
+        <div class="form-title">
+          <h3>Sale details</h3>
+          <span>All amounts in USD</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field field--full">
+            <label for="item-price">Item price</label>
+            <div class="input-shell">
+              <span class="input-prefix" aria-hidden="true">$</span>
+              <input
+                id="item-price"
+                name="item-price"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                value="100"
+                required
+                autocomplete="off"
+              />
+            </div>
+            <p class="field-help">The price the buyer pays for the item.</p>
+          </div>
+
+          <div class="field">
+            <label for="shipping-charged">Shipping charged</label>
+            <div class="input-shell">
+              <span class="input-prefix" aria-hidden="true">$</span>
+              <input
+                id="shipping-charged"
+                name="shipping-charged"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                value="0"
+                autocomplete="off"
+              />
+            </div>
+            <p class="field-help">What the buyer pays you for shipping.</p>
+          </div>
+
+          <div class="field">
+            <label for="sales-tax">Sales tax collected</label>
+            <div class="input-shell">
+              <span class="input-prefix" aria-hidden="true">$</span>
+              <input
+                id="sales-tax"
+                name="sales-tax"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                value="0"
+                autocomplete="off"
+              />
+            </div>
+            <p class="field-help">
+              The exact tax eBay collected. It is not your income.
+            </p>
+          </div>
+        </div>
+
+        <label class="store-switch" for="has-store">
+          <span class="store-switch-copy">
+            <strong>I have an eBay Store subscription</strong>
+            <small>Use Store rates where eBay publishes them.</small>
+          </span>
+          <input
+            class="switch-input"
+            id="has-store"
+            name="has-store"
+            type="checkbox"
+          />
+        </label>
+
+        <div class="form-grid category-grid">
+          <div class="field field--full" data-category-field="nonstore">
+            <label for="category-nonstore">Category</label>
+            <select
+              id="category-nonstore"
+              name="category-nonstore"
+              aria-describedby="category-help"
+            >
+              {
+                nonStoreRates.map((rate) => (
+                  <option value={rate.category} selected={rate.category === 'most_categories'}>
+                    {rate.label}
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+
+          <div class="field field--full" data-category-field="store" hidden>
+            <label for="category-store">Store category</label>
+            <select
+              id="category-store"
+              name="category-store"
+              aria-describedby="category-help"
+              disabled
+            >
+              <optgroup label="eBay Store rates">
+                {
+                  storeRates.map((rate) => (
+                    <option value={rate.category} selected={rate.category === 'most_categories'}>
+                      {rate.label}
+                    </option>
+                  ))
+                }
+              </optgroup>
+              <optgroup label="No separate Store rate">
+                <option value="bullion">Bullion (non-Store rate)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <p class="field-help field--full" id="category-help" data-category-help>
+            Choose the category that matches your listing. Store categories
+            switch on with the Store toggle.
+          </p>
+
+          <div class="field field--full">
+            <label for="promoted-pct">Promoted listings rate</label>
+            <div class="input-shell">
+              <input
+                id="promoted-pct"
+                name="promoted-pct"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                inputmode="decimal"
+                value="0"
+                data-suffix="true"
+                autocomplete="off"
+              />
+              <span class="input-suffix" aria-hidden="true">%</span>
+            </div>
+            <p class="field-help">
+              Your ad rate as a percentage of the total sale. Enter 0 if the
+              listing is not promoted.
+            </p>
+          </div>
+        </div>
+
+        <fieldset class="cost-fieldset">
+          <legend>Your costs (optional)</legend>
+          <p class="field-help">
+            These reduce your net profit, not eBay&rsquo;s fees.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="item-cost">Item cost</label>
+              <div class="input-shell">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input
+                  id="item-cost"
+                  name="item-cost"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  value="0"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="shipping-cost">Actual shipping cost</label>
+              <div class="input-shell">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input
+                  id="shipping-cost"
+                  name="shipping-cost"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  value="0"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="field field--full">
+              <label for="other-listing-fees">Other listing fees</label>
+              <div class="input-shell">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input
+                  id="other-listing-fees"
+                  name="other-listing-fees"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  value="0"
+                  autocomplete="off"
+                />
+              </div>
+              <p class="field-help">
+                Insertion fees after your 250 free listings, subtitles, bold,
+                and other upgrades.
+              </p>
+            </div>
+          </div>
+        </fieldset>
+
+        <p class="form-error" data-form-error role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button class="reset-button" type="reset">Reset example</button>
+          <p class="live-note">Results update as you type.</p>
+        </div>
+      </form>
+
+      <ResultCard result={initialResult} />
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/calculator';
+</script>

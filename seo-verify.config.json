@@ -1,0 +1,24 @@
+{
+  "home": {
+    "requiredTypes": ["organization"],
+    "anyOfTypes": [["webapplication", "softwareapplication"]],
+    "forbiddenTypes": ["faqpage"],
+    "maxRateTableRows": 3,
+    "forbiddenH1Phrase": "eBay Fee Calculator"
+  },
+  "corePages": {
+    "/ebay-fee-calculator/": {
+      "requiredTypes": ["webapplication", "faqpage"],
+      "minVisibleFaqs": 6,
+      "rateTableId": "rate-table",
+      "rateCheckDate": "2026-12-07",
+      "sourceHost": "www.ebay.com",
+      "requiredH1Phrase": "eBay Fee Calculator"
+    }
+  },
+  "anchorText": {
+    "phrase": "on the homepage",
+    "targetPath": "/"
+  },
+  "checkInternalLinks": true
+}

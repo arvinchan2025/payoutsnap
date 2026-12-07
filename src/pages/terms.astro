@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  FEEDBACK_HREF,
+  OG_IMAGES,
+  PATHS,
+  LEGAL_LAST_UPDATED_ISO,
+  LEGAL_LAST_UPDATED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+
+const title = 'Terms of Service for the PayoutSnap eBay Fee Calculator';
+const description =
+  'The terms that govern use of PayoutSnap’s free eBay fee calculator, including rate accuracy limits, acceptable use, and disclaimers.';
+
+const webPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  url: absoluteUrl(PATHS.terms),
+  description,
+  dateModified: LEGAL_LAST_UPDATED_ISO,
+  isPartOf: {
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.terms}
+  ogImage={OG_IMAGES[PATHS.terms]}
+  jsonLd={[webPageSchema]}
+  breadcrumbs={[{ name: 'Terms of Service', path: PATHS.terms }]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">The rules</p>
+      <h1>Terms of Service</h1>
+      <p class="lede">
+        PayoutSnap is a free, browser-based calculator that estimates eBay
+        seller fees for U.S. sales. These terms explain what the estimates can
+        and cannot be used for.
+      </p>
+      <p class="updated">
+        Last updated <time datetime={LEGAL_LAST_UPDATED_ISO}>{LEGAL_LAST_UPDATED_LABEL}</time>
+      </p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="prose">
+      <h2>1. Acceptance</h2>
+      <p>
+        By using PayoutSnap, you agree to these terms. If you do not agree, do
+        not use the site. These terms apply to the calculator, the rate tables,
+        and the written guidance on this site.
+      </p>
+
+      <h2>2. What PayoutSnap is</h2>
+      <p>
+        PayoutSnap is an independent informational tool that estimates eBay
+        seller fees and payouts for U.S. sales. It is free to use and does not
+        require an account. PayoutSnap is not affiliated with, endorsed by, or
+        sponsored by eBay Inc. eBay and related marks are trademarks of eBay
+        Inc.
+      </p>
+
+      <h2>3. Estimates only</h2>
+      <p>
+        The calculator produces estimates from the rate data shown on the site.
+        eBay may change fees, category rules, thresholds, promotions, or
+        per-order fees at any time. Your sale may also involve account-specific
+        terms, seller-level adjustments, shipping labels, refunds, or other
+        charges that the calculator does not model.
+      </p>
+      <p>
+        The amount eBay actually charges on your invoice &mdash; not this
+        calculator &mdash; is the authoritative number. Always confirm fees in
+        eBay Seller Hub before pricing a listing or making a financial decision.
+      </p>
+      <p>
+        PayoutSnap does not provide tax, legal, accounting, or financial advice.
+        Sales tax treatment and income tax obligations depend on your
+        circumstances and jurisdiction. Consult a qualified professional when
+        you need advice.
+      </p>
+
+      <h2>4. Your responsibilities</h2>
+      <ul>
+        <li>
+          Enter accurate amounts. The result is only as good as the price,
+          shipping, tax, category, and cost figures you provide.
+        </li>
+        <li>
+          Choose the category that matches your listing. Selecting a
+          lower-fee category does not change what eBay will charge.
+        </li>
+        <li>
+          Verify the result against your eBay invoice or Seller Hub before
+          relying on it.
+        </li>
+        <li>
+          Use the site lawfully and do not rely on it for any purpose that
+          requires a guaranteed financial figure.
+        </li>
+      </ul>
+
+      <h2>5. Acceptable use</h2>
+      <p>
+        You may use PayoutSnap for personal or business research. You may not
+        attempt to disrupt, overload, or gain unauthorized access to the site or
+        its hosting infrastructure; scrape it at a volume that interferes with
+        other users; or use it to violate applicable law. Automated access must
+        respect the site&rsquo;s robots.txt and applicable rate limits.
+      </p>
+
+      <h2>6. Intellectual property</h2>
+      <p>
+        The site&rsquo;s original text, design, calculator code, and rate data
+        compilation are owned by PayoutSnap or used with permission. You may
+        link to the site and quote short passages with attribution. You may not
+        republish the site wholesale or present its rate tables as your own
+        without permission. eBay trademarks and content remain the property of
+        eBay Inc.
+      </p>
+
+      <h2>7. Third-party links</h2>
+      <p>
+        The site links to eBay and other third-party pages for sources and
+        policies. PayoutSnap does not control those sites and is not responsible
+        for their content, availability, or practices.
+      </p>
+
+      <h2>8. Disclaimer of warranties</h2>
+      <p>
+        PayoutSnap is provided &ldquo;as is&rdquo; and &ldquo;as available.&rdquo;
+        To the maximum extent permitted by law, PayoutSnap disclaims all
+        warranties, express or implied, including warranties of accuracy,
+        fitness for a particular purpose, and non-infringement. The site does
+        not warrant that the calculator will be uninterrupted, error-free, or
+        current at the moment you use it.
+      </p>
+
+      <h2>9. Limitation of liability</h2>
+      <p>
+        To the maximum extent permitted by law, PayoutSnap will not be liable
+        for indirect, incidental, special, consequential, or punitive damages,
+        or for lost profits, lost sales, or business interruption, arising from
+        your use of or inability to use the site. Nothing in these terms limits
+        liability that cannot be limited under applicable law.
+      </p>
+
+      <h2>10. Changes to the service or terms</h2>
+      <p>
+        PayoutSnap may change, suspend, or discontinue the calculator or any
+        part of the site at any time. These terms may be updated as the service
+        changes. The date at the top of this page shows the latest revision.
+        Continued use after an update means you accept the revised terms.
+      </p>
+
+      <h2>11. Contact</h2>
+      <p>
+        Questions about these terms or a rate correction?{' '}
+        <a href={FEEDBACK_HREF}>Email PayoutSnap feedback</a> with
+        &ldquo;Terms&rdquo; or &ldquo;Rate correction&rdquo; in the subject
+        line.
+      </p>
+
+      <div class="callout">
+        <p>
+          See <a href={PATHS.about}>how the rates are checked</a>, read the{' '}
+          <a href={PATHS.privacy}>privacy policy</a>, or{' '}
+          <a href={PATHS.ebayFeeCalculator}>use the eBay fee calculator</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</Base>

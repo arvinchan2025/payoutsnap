@@ -1,0 +1,263 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  FEEDBACK_HREF,
+  OG_IMAGES,
+  PATHS,
+  LEGAL_LAST_UPDATED_ISO,
+  LEGAL_LAST_UPDATED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+
+const title = 'Privacy Policy for the PayoutSnap eBay Fee Calculator';
+const description =
+  'How PayoutSnap handles data: on-device calculator inputs, one pvuv.ai visit analytics tool, no account, and no ad pixels.';
+const pvuvPrivacyUrl = 'https://www.pvuv.ai/privacy';
+const privacyUpdatedMonth = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date());
+
+const webPageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  url: absoluteUrl(PATHS.privacy),
+  description,
+  dateModified: LEGAL_LAST_UPDATED_ISO,
+  isPartOf: {
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.privacy}
+  ogImage={OG_IMAGES[PATHS.privacy]}
+  jsonLd={[webPageSchema]}
+  breadcrumbs={[{ name: 'Privacy Policy', path: PATHS.privacy }]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">Your data</p>
+      <h1>Privacy Policy</h1>
+      <p class="lede">
+        PayoutSnap is a browser-based eBay fee calculator. You do not need an
+        account, and the amounts you type are calculated locally. One visit
+        analytics tool, pvuv.ai, measures page visits.
+      </p>
+      <p class="updated">
+        Last updated <time datetime={LEGAL_LAST_UPDATED_ISO}>{LEGAL_LAST_UPDATED_LABEL}</time>
+      </p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="prose">
+      <h2>The short version</h2>
+      <p>
+        PayoutSnap has no accounts, no registration, and no payments. It does
+        not show ads, sell visitor data, or use Google Analytics, Google Tag
+        Manager, or advertising pixels. It uses one analytics tool, pvuv.ai, to
+        measure visits, sources, pages, and bot share. The calculator runs
+        entirely in your browser and still works if you block the analytics
+        script.
+      </p>
+
+      <h2>Calculator inputs</h2>
+      <p>
+        Item price, shipping, sales tax, category, Store status, promoted
+        listings rate, and your cost figures are processed in your browser to
+        produce the result on screen. Those values are not transmitted to
+        PayoutSnap and are not saved by PayoutSnap between visits. Closing or
+        reloading the page clears them.
+      </p>
+      <p>
+        The calculator does not connect to your eBay account and cannot see your
+        orders, listings, payouts, or tax records. It does not depend on the
+        analytics script.
+      </p>
+
+      <h2>Hosting and server logs</h2>
+      <p>
+        This site is served by Cloudflare Pages. Like most hosting providers,
+        Cloudflare processes standard technical request data &mdash; such as an
+        IP address, browser type, requested URL, and timestamp &mdash; to
+        deliver the site, protect it from abuse, and keep it available.
+        PayoutSnap does not combine those request logs with calculator inputs,
+        because the inputs never reach the server.
+      </p>
+      <p>
+        Cloudflare&rsquo;s own privacy practices apply to the infrastructure it
+        operates. See the{' '}
+        <a
+          href="https://www.cloudflare.com/privacypolicy/"
+          rel="noopener"
+          target="_blank"
+        >
+          Cloudflare privacy policy
+        </a>
+        for details.
+      </p>
+
+      <h2>Cookies and analytics</h2>
+      <p>
+        PayoutSnap does not show ads, sell visitor data, or use Google Analytics,
+        Google Tag Manager, or advertising pixels. It uses one analytics tool,
+        pvuv.ai, which is the only third-party script on the site. pvuv.ai sets
+        first-party cookies and may also store a visitor identifier in
+        localStorage. Cookie names are not listed below because they are set by
+        the pvuv.ai script; the table summarizes the categories and terms that
+        pvuv.ai documents.
+      </p>
+
+      <table class="cookie-table">
+        <caption class="visually-hidden">
+          First-party cookies and browser storage used by pvuv.ai
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Cookie or storage</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Term</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Cookie or storage">
+              First-party cookie; name set by the pvuv.ai script
+            </td>
+            <td data-label="Purpose">
+              Visitor identifier, session, first-touch source attribution, and
+              traffic-quality status
+            </td>
+            <td data-label="Term">
+              Visitor identifier about 13 months and refreshed; other cookie
+              terms set by pvuv.ai
+            </td>
+          </tr>
+          <tr>
+            <td data-label="Cookie or storage">
+              Browser localStorage; key set by the pvuv.ai script
+            </td>
+            <td data-label="Purpose">
+              Visitor identifier may also be stored here
+            </td>
+            <td data-label="Term">
+              No automatic expiration is set by the script
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Source:{' '}
+        <a href={pvuvPrivacyUrl} rel="noopener" target="_blank">pvuv.ai privacy policy</a>.
+      </p>
+      <p>pvuv.ai is configured for both PayoutSnap hostnames:</p>
+      <ul>
+        <li>payoutsnap.com</li>
+        <li>www.payoutsnap.com</li>
+      </ul>
+
+      <h2>What the analytics tool collects</h2>
+      <p>
+        Page URLs and paths, referring page, campaign and ad-click parameters,
+        event times, visitor and session identifiers, browser and operating
+        system, device type, screen size and language. It also records
+        engagement signals (time on page, scroll depth, summarized pointer
+        activity), page errors, loading-performance measurements, and
+        traffic-quality signals used to tell real visitors from bots.
+      </p>
+
+      <h2>IP address and location</h2>
+      <p>
+        Our analytics provider receives your IP address in order to handle the
+        request. Analytics records keep only a keyed hash of the IP address and
+        network segment — not a plaintext IP field. Our hosting and security
+        provider (Cloudflare) may separately process IP addresses and standard
+        request logs. Location is approximate and inferred from network
+        information; we do not collect GPS or precise location.
+      </p>
+
+      <h2>Retention and your choices</h2>
+      <p>
+        We do not currently set a fixed automatic deletion deadline, and cookie
+        expiry does not delete server-side records. You can clear cookies and
+        site data in your browser at any time, and you can block the analytics
+        script — the calculators run entirely in your browser and keep working
+        with it blocked. This site has no accounts, no sign-up and no payment,
+        and we do not send any name, email or account identifier to the
+        analytics tool.
+      </p>
+
+      <h2>Email</h2>
+      <p>
+        If you use the feedback link, your email application opens a message to
+        us. We receive your email address, your message, and anything you choose
+        to include. We use that information to reply and to investigate the
+        report. We do not sell it or use it for advertising.
+      </p>
+      <p>
+        Do not send eBay passwords, bank details, tax identification numbers, or
+        other sensitive information in a feedback email. A category, an amount,
+        and a date are enough to check a rate.
+      </p>
+
+      <h2>Links to other sites</h2>
+      <p>
+        This site links to eBay, Cloudflare, and pvuv.ai for sources and
+        policies. Those sites have their own privacy policies. Once you leave
+        PayoutSnap, this policy no longer applies.
+      </p>
+
+      <h2>Children</h2>
+      <p>
+        PayoutSnap is a tool for eBay sellers and is not directed to children
+        under 13. We do not knowingly collect personal information from
+        children. If you believe a child has sent us personal information by
+        email, contact us and we will delete it.
+      </p>
+
+      <h2>Your choices and contact</h2>
+      <p>
+        Because the calculator does not send or store your sale details, there
+        is usually no calculator data to access, correct, or delete. Analytics
+        choices are described above. If you have emailed us, you can ask us to
+        delete that correspondence by replying to the same address or using the
+        feedback link below.
+      </p>
+      <p>
+        Questions about this policy?{' '}
+        <a href={FEEDBACK_HREF}>Email PayoutSnap</a> with &ldquo;Privacy&rdquo;
+        in the subject line.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If the site&rsquo;s data practices change, this page will be updated and
+        the date at the top and footer will change. Material changes will be
+        described on this page, not hidden in a settings menu.
+      </p>
+
+      <div class="callout">
+        <p>
+          Read the <a href={PATHS.terms}>terms for using PayoutSnap</a>, the{' '}
+          <a href={PATHS.about}>rate methodology</a>, or go back to the{' '}
+          <a href={PATHS.ebayFeeCalculator}>eBay fee calculator</a>.
+        </p>
+      </div>
+
+      <p class="privacy-footer-updated">
+        Last updated: {privacyUpdatedMonth}
+      </p>
+    </div>
+  </div>
+</Base>

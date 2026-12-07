@@ -1,0 +1,214 @@
+---
+import Base from '../layouts/Base.astro';
+import { EBAY_FEE_SOURCES } from '../data/ebay-fees-us';
+import {
+  BRAND_DEFINITION,
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_ISO,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+
+const title =
+  'PayoutSnap — Fee Calculators for eBay, PayPal & More';
+const description =
+  'PayoutSnap is a hub of free fee calculators for online sellers. Start with the eBay fee calculator for rates, sales tax handling, payout, and net profit.';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  description: BRAND_DEFINITION,
+  knowsAbout: [
+    'eBay seller fees',
+    'marketplace fee calculators',
+    'seller payouts',
+    'sales tax handling',
+  ],
+};
+
+const webApplicationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'PayoutSnap Fee Calculators',
+  url: SITE_URL,
+  description,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  },
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.home}
+  ogImage={OG_IMAGES[PATHS.home]}
+  jsonLd={[organizationSchema, webApplicationSchema]}
+>
+  <div class="hub-hero">
+    <div class="shell">
+      <div class="hub-copy">
+        <p class="eyebrow">PayoutSnap · seller fee tools</p>
+        <h1>Fee Calculators for Online Sellers</h1>
+        <p class="lede">
+          Free calculators that show exactly what you keep after platform fees
+          — current rates, checked against official fee pages.
+        </p>
+      </div>
+
+      <section class="hub-entry" aria-labelledby="entry-title">
+        <div>
+          <p class="eyebrow">Available now</p>
+          <h2 id="entry-title">eBay Fee Calculator (2026)</h2>
+          <p>
+            13.6% final value fee + $0.40 per order, with sales tax handling
+          </p>
+        </div>
+        <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+          Read / Calculate
+        </a>
+      </section>
+
+      <p class="hub-soon">
+        More platforms coming soon: PayPal, Etsy, Grailed, Reverb.
+      </p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="hub-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">The hub</p>
+          <h2 id="hub-title">One place for fee math</h2>
+        </div>
+        <p>
+          PayoutSnap is being built as a focused set of calculators for online
+          sellers. Each one answers the same question: after platform fees,
+          taxes, and your costs, what do you keep?
+        </p>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <h3>Rates checked at the source</h3>
+          <p>
+            Each calculator uses rates checked against the platform&rsquo;s
+            official fee pages. The check date is visible, so a number never
+            looks more current than it is.
+          </p>
+        </article>
+        <article class="step">
+          <h3>Payout after sales tax</h3>
+          <p>
+            Marketplace fees can apply to the full amount of the sale,
+            including sales tax. The calculators show the fee, then remove the
+            tax that was never yours before showing your payout.
+          </p>
+        </article>
+        <article class="step">
+          <h3>Net profit, not just fees</h3>
+          <p>
+            Item cost, shipping cost, and listing upgrades sit outside the
+            platform fee. Add them to see what is actually left after the sale.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rates-title">
+    <div class="shell">
+      <div class="source-box">
+        <div>
+          <p class="eyebrow">Rate discipline</p>
+          <h2 id="rates-title">Checked against official fee pages</h2>
+          <p>
+            The eBay calculator was checked on{' '}
+            <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>{' '}
+            against eBay&rsquo;s Seller Center and Help Center. The page shows
+            the check date and the source for each rate.
+          </p>
+          <p>
+            Every calculator follows the same rule: use the published rate,
+            show the full calculation, and tell you when the data was checked.
+          </p>
+
+          <div class="stamp">
+            <span class="stamp-label">eBay rates checked</span>
+            <span class="stamp-value">{RATES_CHECKED_LABEL}</span>
+          </div>
+
+          <ul class="source-list">
+            <li>
+              <a
+                href={EBAY_FEE_SOURCES.sellerCenter}
+                rel="noopener"
+                target="_blank"
+              >
+                eBay Seller Center &mdash; seller fees
+              </a>
+            </li>
+            <li>
+              <a
+                href={EBAY_FEE_SOURCES.helpCenter}
+                rel="noopener"
+                target="_blank"
+              >
+                eBay Help Center &mdash; selling fees
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <p class="eyebrow">Start here</p>
+          <h3>eBay is the first calculator</h3>
+          <p>
+            Enter a price, shipping, and the sales tax eBay collected to see
+            the final value fee, per-order fee, promoted listings, payout, and
+            net profit.
+          </p>
+          <p>
+            <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+              Open the eBay fee calculator
+            </a>
+          </p>
+
+          <div class="link-cards">
+            <a class="link-card" href={PATHS.about}>
+              <strong>How PayoutSnap checks rates</strong>
+              <span>Sources, update policy, and calculator limits</span>
+            </a>
+            <a class="link-card" href={PATHS.privacy}>
+              <strong>What stays in your browser</strong>
+              <span>Privacy policy for the calculators</span>
+            </a>
+            <a class="link-card" href={PATHS.terms}>
+              <strong>Terms for using these estimates</strong>
+              <span>Accuracy limits and acceptable use</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

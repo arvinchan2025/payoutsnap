@@ -1,0 +1,116 @@
+---
+import type { EbayFeeResult } from '../lib/calc-ebay';
+import { formatCents } from '../lib/calc-ebay';
+import { RATES_CHECKED_LABEL } from '../data/site';
+
+interface Props {
+  result: EbayFeeResult;
+}
+
+const { result } = Astro.props;
+
+const costTotalCents =
+  result.shippingCostCents +
+  result.itemCostCents +
+  result.otherListingFeesCents;
+const costNote =
+  costTotalCents > 0
+    ? `After ${formatCents(
+        costTotalCents,
+      )} in item, shipping, and other listing costs.`
+    : 'No item, shipping, or listing costs added.';
+
+const minus = (cents: number, formatted: string) =>
+  cents > 0 ? `−${formatted}` : formatted;
+
+const rateContext =
+  result.hasStore && !result.storeFallback
+    ? 'Store rate'
+    : 'Non-Store rate';
+---
+
+<section class="result-panel" aria-label="Calculated eBay payout">
+  <div class="result-card">
+    <p class="result-kicker">Your eBay payout</p>
+    <p class="result-payout" data-result="payout">{result.formatted.payout}</p>
+    <p class="result-context">
+      Buyer pays <strong data-result="total">{result.formatted.total}</strong>.
+      eBay fees total
+      <strong data-result="fee-total">{result.formatted.feeTotal}</strong>
+      (<span data-result="fee-rate">{result.formatted.feeRate}</span>).
+    </p>
+    <p class="result-context" data-result="category-context">
+      {result.categoryLabel} · {rateContext}
+    </p>
+
+    <dl class="breakdown">
+      <div>
+        <dt>Final value fee</dt>
+        <dd data-result="fvf">{minus(result.fvfCents, result.formatted.fvf)}</dd>
+      </div>
+      <div>
+        <dt>
+          Per-order fee
+          <span class="row-note" data-result="per-order-note">
+            {result.perOrderFeeWaived ? 'waived' : ''}
+          </span>
+        </dt>
+        <dd data-result="per-order">
+          {minus(result.perOrderFeeCents, result.formatted.perOrderFee)}
+        </dd>
+      </div>
+      <div>
+        <dt>Promoted listings</dt>
+        <dd data-result="ad-fee">
+          {minus(result.adFeeCents, result.formatted.adFee)}
+        </dd>
+      </div>
+      <div class="row-tax">
+        <dt>Sales tax returned</dt>
+        <dd data-result="sales-tax">
+          {minus(result.salesTaxCents, result.formatted.salesTax)}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="result-net">
+      <span class="result-net-label">Net profit after your costs</span>
+      <strong class="result-net-amount" data-result="net-profit">
+        {result.formatted.netProfit}
+      </strong>
+      <span class="result-net-note" data-result="cost-note">{costNote}</span>
+    </div>
+
+    <div class="result-rate">
+      <span class="result-rate-label">Rate applied</span>
+      <p class="result-rate-value" data-result="rate-description">
+        {result.rateDescription}
+      </p>
+      <p class="result-rate-meta">
+        Rates checked {RATES_CHECKED_LABEL} ·
+        <span data-result="rate-context">{rateContext}</span>
+      </p>
+    </div>
+
+    <p
+      class="result-warning"
+      data-result="store-warning"
+      hidden={!result.storeFallback}
+    >
+      {result.storeFallbackNotice ?? ''}
+    </p>
+
+    <div class="result-spacer" aria-hidden="true"></div>
+
+    <p class="tax-note">
+      <strong>Sales tax is not income.</strong> eBay includes it in the fee
+      base, then remits it to the tax authority. It never reaches your bank
+      account.
+    </p>
+
+    <p class="result-foot">
+      Rates checked {RATES_CHECKED_LABEL}. Estimates only — confirm the final
+      charge in eBay Seller Hub or on your invoice.
+    </p>
+  </div>
+</section>

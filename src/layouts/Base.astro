@@ -1,0 +1,247 @@
+---
+import '../styles/global.css';
+import {
+  FEEDBACK_HREF,
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  RATES_CHECKED_ISO,
+  absoluteUrl,
+  type OgImage,
+} from '../data/site';
+
+export interface Breadcrumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  socialTitle?: string;
+  description: string;
+  path: string;
+  ogImage?: OgImage;
+  jsonLd?: Record<string, unknown>[];
+  breadcrumbs?: Breadcrumb[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  socialTitle = title,
+  description,
+  path,
+  ogImage = OG_IMAGES[PATHS.home],
+  jsonLd = [],
+  breadcrumbs = [],
+  noindex = false,
+} = Astro.props;
+
+const canonical = noindex ? null : absoluteUrl(path);
+const ogImageUrl = absoluteUrl(ogImage.path);
+const year = new Date().getFullYear();
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((crumb, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: crumb.name,
+          item: absoluteUrl(crumb.path),
+        })),
+      }
+    : null;
+
+const schemas = breadcrumbSchema ? [...jsonLd, breadcrumbSchema] : jsonLd;
+
+const safeJson = (value: Record<string, unknown>) =>
+  JSON.stringify(value).replace(/</g, '\\u003c');
+
+const isCurrent = (target: string) => {
+  if (target === PATHS.about) return path === PATHS.about;
+  if (target === PATHS.ebayFeeCalculator) {
+    return path === PATHS.ebayFeeCalculator;
+  }
+  return path === PATHS.home;
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_NAME} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#14231c" />
+    <meta
+      name="robots"
+      content={noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large'}
+    />
+
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/payoutsnap-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical ?? absoluteUrl(path)} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImage.alt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={socialTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImage.alt} />
+
+    {
+      schemas.map((schema) => (
+        <script
+          type="application/ld+json"
+          is:inline
+          set:html={safeJson(schema)}
+        />
+      ))
+    }
+    <slot name="head" />
+
+    {/* pvuv.ai 访问统计：仅生产环境注入，站点 ID 对应 payoutsnap.com */}
+    {
+      import.meta.env.PROD && (
+        <script
+          is:inline
+          defer
+          src="https://www.pvuv.ai/f.js"
+          data-api="https://in.pvuv.ai"
+          data-site="5jE99Rz5"
+        ></script>
+      )
+    }
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={PATHS.home} aria-label={`${SITE_NAME} home`}>
+          <svg
+            class="brand-mark"
+            viewBox="0 0 40 40"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect width="40" height="40" rx="11" fill="#c7f36b"></rect>
+            <path
+              d="M13 29V12h8.2c3.7 0 6.1 2.1 6.1 5.5 0 3.5-2.4 5.6-6.1 5.6h-3.9"
+              fill="transparent"
+              stroke="#14231c"
+              stroke-width="3.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path>
+            <circle cx="27.4" cy="28.1" r="2.4" fill="#14231c"></circle>
+          </svg>
+          <span>{SITE_NAME}</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href={PATHS.ebayFeeCalculator} aria-current={isCurrent(PATHS.ebayFeeCalculator) ? 'page' : undefined}>
+            Calculator
+          </a>
+          <a href={PATHS.about} aria-current={isCurrent(PATHS.about) ? 'page' : undefined}>
+            About
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      {
+        breadcrumbs.length > 0 && (
+          <nav class="breadcrumbs shell" aria-label="Breadcrumb">
+            <ol>
+              <li><a href={PATHS.home}>Home</a></li>
+              {breadcrumbs.map((crumb) => (
+                <li aria-current="page">{crumb.name}</li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="footer-grid">
+          <div>
+            <a class="footer-brand" href={PATHS.home}>
+              <svg
+                class="brand-mark"
+                viewBox="0 0 40 40"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="40" height="40" rx="11" fill="#c7f36b"></rect>
+                <path
+                  d="M13 29V12h8.2c3.7 0 6.1 2.1 6.1 5.5 0 3.5-2.4 5.6-6.1 5.6h-3.9"
+                  fill="transparent"
+                  stroke="#14231c"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+                <circle cx="27.4" cy="28.1" r="2.4" fill="#14231c"></circle>
+              </svg>
+              <span>{SITE_NAME}</span>
+            </a>
+            <p class="footer-tagline">
+              Fee math for U.S. eBay sellers. See the fees, the tax that was
+              never yours, and the money that actually reaches your bank.
+            </p>
+          </div>
+
+          <nav class="footer-nav" aria-label="Footer">
+            <a href={PATHS.ebayFeeCalculator}>eBay fee calculator</a>
+            <a href={PATHS.about}>Rate sources &amp; methodology</a>
+            <a href={PATHS.privacy}>Privacy policy</a>
+            <a href={PATHS.terms}>Terms of service</a>
+            <a href={FEEDBACK_HREF}>Report a fee error</a>
+          </nav>
+        </div>
+
+        <div class="footer-legal">
+          <p>
+            PayoutSnap is an independent tool and is not affiliated with,
+            endorsed by, or sponsored by eBay Inc. eBay is a trademark of eBay
+            Inc. Fee rates were checked on {RATES_CHECKED_LABEL}; eBay can
+            change them at any time. Estimates are informational only — confirm
+            every charge in eBay Seller Hub or on your eBay invoice.
+          </p>
+          <div class="footer-meta">
+            <p>© {year} {SITE_NAME}. Built for U.S. sellers.</p>
+            <p>
+              Rates last checked:
+              <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
