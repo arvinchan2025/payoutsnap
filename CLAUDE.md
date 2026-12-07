@@ -49,14 +49,17 @@
     承载。首页保留 Organization + WebApplication，不添加 FAQPage。完整个人卖家费率表
     位于 `/ebay-fee-calculator/#rate-table`，必须从数据文件派生。
 16. 不存在已核实的第三方主页时，结构化数据不得输出 `sameAs` 字段，也不留 TODO 注释。
-17. 内页费率表必须包含 10 个非 Store 类目、核对日期与官方来源链接；不得在组件中手写
+17. 内页费率表必须包含 11 个非 Store 类目、核对日期与官方来源链接；不得在组件中手写
     费率数字。Heavy equipment 按官方页面的 3%（≤ $15,000）+ 0.5%（超出）两档展示。
+18. Coins & paper money 的独立个人卖家费率由 eBay Help Center 单列（13.25% 至
+    $7,500，之后 2.35%），不得并回 Most categories；Women's bags & handbags 个人卖家
+    为 15%（≤ $2,000）/ 9%（>$2,000）全额切换，Store 为 13% / 7%。
 
 ## 上线前必须处理（TODO）
 
 - [ ] 任务书第六节被截断，未提供 4 个 eBay 官方算例的完整原文。已按两个指定官方
       来源页还原 6 个官方算例（Seller Center 的 Marco / Val / Chad / Jodie，
-      Help Center 的 $400 与 $9,500 例），43 个测试全部通过；拿到原始第六节后
+      Help Center 的 $400 与 $9,500 例），46 个测试全部通过；拿到原始第六节后
       逐条比对，确认四个目标算例的输入拆分一致。Chad 只断言官方公布的 $21.60
       费用，因为官方未公布税前/税拆分明细。
 - [ ] 任务书第八节（About 页要求）被截断。当前 About 页按品牌说明、费率方法、独立性、
@@ -72,6 +75,9 @@
 - [ ] 重设备任务书只列 3%，但 eBay Seller Center 的完整规则是 3%（≤ $15,000）+
       0.5%（超出）。数据文件、计算器与内页表格已按官方两档实现；上线前确认产品/任务书
       接受这一口径。
+- [ ] 内页 `<title>`（58 字符）与 `og:title`/`twitter:title`（56 字符）分别采用任务
+      指定的两个不同字符串，因此全站标题差异清单不是严格为空；若要求逐字一致，需要
+      决定统一到哪一个字符串。
 - [x] 创建 Cloudflare Pages 项目 `payoutsnap` 并完成生产部署（直接上传 `dist`）：
       https://payoutsnap.pages.dev 与 https://589072d5.payoutsnap.pages.dev；线上
       `verify-seo.mjs` 53/53，`_headers` 生效。

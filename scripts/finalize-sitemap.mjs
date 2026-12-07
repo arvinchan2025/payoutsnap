@@ -74,7 +74,23 @@ for (const path of ALLOWED_PATHS) {
   }
 }
 
-await writeFile(join(DIST, 'sitemap.xml'), xml, 'utf8');
+// Every URL gets the build date as lastmod. Strip any integration-provided
+// lastmod first so the final sitemap has exactly one value per URL.
+const buildDate = new Date().toISOString().slice(0, 10);
+const xmlWithoutLastmod = xml.replace(/<lastmod>[^<]*<\/lastmod>/g, '');
+const finalizedXml = xmlWithoutLastmod.replace(
+  /<loc>([^<]+)<\/loc>/g,
+  `<loc>$1</loc><lastmod>${buildDate}</lastmod>`,
+);
+const lastmodCount = (finalizedXml.match(/<lastmod>/g) ?? []).length;
+
+if (lastmodCount !== locs.length) {
+  throw new Error(
+    `Expected ${locs.length} lastmod values, found ${lastmodCount}`,
+  );
+}
+
+await writeFile(join(DIST, 'sitemap.xml'), finalizedXml, 'utf8');
 
 for (const file of files) {
   if (/^sitemap-(?:index|\d+)\.xml$/.test(file)) {
@@ -83,5 +99,5 @@ for (const file of files) {
 }
 
 console.log(
-  `sitemap.xml finalized (${locs.length} URLs): ${locs.join(', ')}`,
+  `sitemap.xml finalized (${locs.length} URLs, lastmod ${buildDate}): ${locs.join(', ')}`,
 );

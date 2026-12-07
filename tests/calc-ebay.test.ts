@@ -330,6 +330,43 @@ describe('special category algorithms', () => {
   });
 });
 
+describe("Women's bags & handbags rates", () => {
+  it('charges 15% on a $500 non-Store sale', () => {
+    const result = calculateEbayFees({
+      itemPriceCents: 50_000,
+      category: 'womens_bags',
+    });
+
+    expect(result.fvfCents).toBe(7_500);
+    expect(result.perOrderFeeCents).toBe(40);
+    expect(result.feeTotalCents).toBe(7_540);
+    expect(result.formatted.feeTotal).toBe('$75.40');
+  });
+
+  it('charges 9% on the whole $2,500 non-Store sale', () => {
+    const result = calculateEbayFees({
+      itemPriceCents: 250_000,
+      category: 'womens_bags',
+    });
+
+    expect(result.fvfCents).toBe(22_500);
+    expect(result.perOrderFeeCents).toBe(40);
+    expect(result.feeTotalCents).toBe(22_540);
+    expect(result.formatted.feeTotal).toBe('$225.40');
+  });
+
+  it('uses 15% at exactly $2,000', () => {
+    const result = calculateEbayFees({
+      itemPriceCents: 200_000,
+      category: 'womens_bags',
+    });
+
+    expect(result.fvfCents).toBe(30_000);
+    expect(result.perOrderFeeCents).toBe(40);
+    expect(result.feeTotalCents).toBe(30_040);
+  });
+});
+
 describe('eBay Store subscription rates', () => {
   it('uses the Store rate for most categories', () => {
     const result = calculateEbayFees({
@@ -615,6 +652,15 @@ describe('rate data matches the project rate table', () => {
       },
       perOrderFee: 'standard',
     },
+    womens_bags: {
+      rule: {
+        kind: 'whole',
+        thresholdCents: 200_000,
+        atOrBelowRatePct: 15,
+        aboveRatePct: 9,
+      },
+      perOrderFee: 'standard',
+    },
   } as const;
 
   const storeExpected = {
@@ -812,8 +858,8 @@ describe('rate data invariants', () => {
     }
   });
 
-  it('contains all 10 non-Store categories and 17 Store categories', () => {
-    expect(Object.keys(NON_STORE_RATES)).toHaveLength(10);
+  it('contains all 11 non-Store categories and 17 Store categories', () => {
+    expect(Object.keys(NON_STORE_RATES)).toHaveLength(11);
     expect(Object.keys(STORE_RATES)).toHaveLength(17);
   });
 

@@ -46,6 +46,10 @@ In the pvuv.ai dashboard, the site's allowed-domain list must contain **both** h
 as well. The `www` host must still 301 to the bare domain; the pvuv entry is only for
 the transition/redirect hostname.
 
+- [ ] TODO: In the pvuv.ai dashboard, verify that both `payoutsnap.com` and
+      `www.payoutsnap.com` are in the allowed-domain list; do not treat the Privacy
+      page's description of the configuration as proof that both domains are active.
+
 ## 5. Launch freeze
 
 For the first **14 days after launch**, do not change:

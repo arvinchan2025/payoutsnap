@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-07 — post-launch rate and metadata corrections
+
+- Added **Women's bags & handbags** as an 11th non-Store category: 15% when the
+  total sale is $2,000 or less, 9% on the whole amount above $2,000, standard per-order
+  fee. The Store rate remains the separately verified 13% / 7% whole-amount rule.
+- Confirmed Coins & Paper Money from the eBay Help Center: it remains a separate
+  individual-seller category at 13.25% up to $7,500 and 2.35% above, so the
+  "most categories" fallback sentence was **not** added to About. Its `sourceUrl` now
+  points to the Help Center row that publishes it.
+- Added the rate-table source labels for both official eBay pages and the Women's Bags
+  whole-amount Notes wording.
+- Added three Women's Bags unit tests; the suite is now 46 tests.
+- Set the inner `og:title` / `twitter:title` to
+  `eBay Fee Calculator 2026 — Exact Fees & Your Real Payout`; the page `<title>` is
+  `eBay Fee Calculator 2026 — Fees & Real Payout | PayoutSnap` (58 characters).
+- Changed the homepage title to
+  `PayoutSnap — Fee Calculators for eBay Sellers & More`; the homepage Organization and
+  WebApplication descriptions now both use the hub description.
+- Changed the Privacy `<title>` and description to cover the whole fee-calculator site;
+  replaced the unverified hostname configuration claim with “This site uses one pvuv.ai
+  configuration for both payoutsnap.com and www.payoutsnap.com”.
+- Added `Disallow: /cdn-cgi/` to robots.txt and a build-date `<lastmod>` to every sitemap
+  URL.
+- Added the pvuv.ai domain-list verification TODO to DEPLOY.md.
+- No calculation logic, existing category numbers, legal sections, or OG images changed.
+
 ## 2026-12-07 — Cloudflare Pages deployment
 
 - Created the `payoutsnap` Cloudflare Pages project and uploaded the production

@@ -52,14 +52,17 @@ Sources, checked **2026-12-07**:
 - https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822
 
 Every rate record carries an `effectiveDate`, a `sourceUrl`, and the category's rate
-rule. Rates cover 10 individual-seller categories and 17 eBay Store categories. Missing
+rule. Rates cover 11 individual-seller categories and 17 eBay Store categories. Missing
 Store categories fall back to the non-Store rate and the UI shows a warning.
 
 The complete individual-seller table is on
 `/ebay-fee-calculator/#rate-table`; the home page stays a hub. The table is generated
-only from `src/data/ebay-fees-us.ts` and includes the rate check date and the official
-source link. Heavy equipment uses eBay's published two-tier rule: 3% up to $15,000 and
-0.5% above $15,000.
+only from `src/data/ebay-fees-us.ts` and includes the rate check date and links to both
+official eBay pages. Coins & paper money is sourced from the Help Center row (13.25% up
+to $7,500, then 2.35%); the Seller Center individual table does not list it separately,
+so the data comment records the evidence. Heavy equipment uses eBay's published
+two-tier rule: 3% up to $15,000 and 0.5% above $15,000. Women's bags & handbags uses
+the official whole-amount rule: 15% at or below $2,000 and 9% above it.
 
 The calculation order is fixed:
 
@@ -156,16 +159,20 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 ## Current verification status
 
 - `npx astro check`: 0 errors, 0 warnings, 0 hints
-- `npx vitest run`: 43 passed, 0 todo
-- Production build: 6 HTML pages + single `sitemap.xml` with 5 URLs
+- `npx vitest run`: 46 passed, 0 todo
+- Production build: 6 HTML pages + single `sitemap.xml` with 5 URLs, each carrying the
+  build-date `lastmod`
 - Global `verify-seo.mjs` with `/ebay-fee-calculator/` as a core page: **53/53 PASS** on
   both the local production preview and the live Pages deployment
+- Lighthouse on the inner page (local production preview, mobile default, pvuv.ai blocked):
+  Performance 100, Accessibility 100, Best Practices 100, SEO 100
 - Live Pages deployment: `https://payoutsnap.pages.dev` and
   `https://589072d5.payoutsnap.pages.dev` return HTTP 200; `_headers` security headers are
   present; `robots.txt`, `llms.txt`, and `sitemap.xml` are served as their correct content
   types. The custom domains are still pending DNS.
 - Verifier core checks: 6 visible FAQs match the FAQPage JSON-LD; the rate table has
-  `id="rate-table"`, the 2026-12-07 check date, and an official eBay source link
+  `id="rate-table"`, 11 non-Store rows, the 2026-12-07 check date, and official eBay source
+  links
 - Internal links: 73 checked, **0 broken**; no “on the homepage” anchor violations
 - Homepage checks: Organization + WebApplication, no FAQPage, 0 rate-table data rows,
   and an H1 that does not contain `eBay Fee Calculator` (2026-12-07)
@@ -179,6 +186,12 @@ hero/schema. The Privacy footer month is generated from the build date, as reque
 
 ## Known issues
 
+- **Inner title vs social title:** the task specified a 58-character page title
+  (`eBay Fee Calculator 2026 — Fees & Real Payout | PayoutSnap`) and a different
+  56-character OG/Twitter title (`eBay Fee Calculator 2026 — Exact Fees & Your Real
+  Payout`). Both are implemented, so the inner page is the only page whose `og:title`
+  and `<title>` differ; the other five pages match. A strict empty-difference check
+  requires choosing one string.
 - **Custom domains are pending:** `payoutsnap.com` and `www.payoutsnap.com` are attached
   to the Pages project, but Cloudflare reports `CNAME record not set`. Add proxied CNAME
   records for both hostnames to `payoutsnap.pages.dev`, then configure `www` → apex 301
@@ -201,7 +214,7 @@ them from the two eBay source pages and records the published figures verbatim:
   Jodie ($500 phone, with and without a Store)
 - Help Center: the $400 example and the $9,500 trading card example
 
-43 tests pass, including all six official worked examples. Chad’s example only asserts
+46 tests pass, including the three new Women's bags & handbags cases and all six official worked examples. Chad’s example only asserts
 the published $21.60 fee because eBay does not publish the pre-tax/tax split for that
 order.
 
@@ -216,7 +229,7 @@ Resolved in this pass:
 - [x] Privacy page and privacy OG image updated for pvuv.ai (2026-12-07)
 - [x] `feedback@payoutsnap.com` Email Routing configured
 - [x] Full individual-seller rate table added to `/ebay-fee-calculator/#rate-table`,
-      with 10 categories, 7 special-category rows, the check date, and source links
+      with 11 categories, 7 special-category rows, the check date, and source links
 - [x] Six visible FAQs on the inner page, matched by FAQPage JSON-LD
 - [x] Project verifier rules encoded in `seo-verify.config.json`; 53/53 PASS
 - [x] Inner page title changed to the requested 2026 title while preserving the existing

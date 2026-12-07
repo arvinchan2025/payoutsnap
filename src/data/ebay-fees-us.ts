@@ -48,7 +48,8 @@ export type NonStoreCategoryKey =
   | 'watches_parts'
   | 'sneakers_over_150'
   | 'guitars_basses'
-  | 'heavy_equipment';
+  | 'heavy_equipment'
+  | 'womens_bags';
 
 export type StoreOnlyCategoryKey =
   | 'most_auto_parts'
@@ -59,7 +60,6 @@ export type StoreOnlyCategoryKey =
   | 'dj_pro_audio'
   | 'stamps'
   | 'video_game_consoles'
-  | 'womens_bags'
   | 'nfts';
 
 export type CategoryKey = NonStoreCategoryKey | StoreOnlyCategoryKey;
@@ -146,7 +146,12 @@ export const NON_STORE_RATES: Record<NonStoreCategoryKey, EbayFeeRate> = {
     category: 'coins_paper_money',
     label: 'Coins & paper money',
     effectiveDate: D,
-    sourceUrl: SOURCE,
+    // 官方 Help Center 完整费率表有独立个人卖家行：
+    // "Coins & Paper Money (except Bullion) — 13.25% on total amount
+    // of the sale up to $7,500 ... 2.35% on the portion of the sale over
+    // $7,500." Seller Center 的个人表不单列该行，但 Help Center 明确单列，
+    // 因此保留独立类目，不并回 Most categories。
+    sourceUrl: EBAY_FEE_SOURCES.helpCenter,
     rule: {
       kind: 'tiered',
       tiers: [
@@ -251,6 +256,22 @@ export const NON_STORE_RATES: Record<NonStoreCategoryKey, EbayFeeRate> = {
         { upToCents: 1_500_000, ratePct: 3 },
         { upToCents: null, ratePct: 0.5 },
       ],
+    },
+    perOrderFee: 'standard',
+  },
+  womens_bags: {
+    category: 'womens_bags',
+    label: "Women's bags & handbags",
+    effectiveDate: D,
+    // Seller Center, individual-seller table:
+    // "Women’s Bags & Handbags — 15% if total amount of the sale is
+    // $2,000 or less ... 9% if total amount of the sale is over $2,000."
+    sourceUrl: SOURCE,
+    rule: {
+      kind: 'whole',
+      thresholdCents: 200_000,
+      atOrBelowRatePct: 15,
+      aboveRatePct: 9,
     },
     perOrderFee: 'standard',
   },
@@ -458,6 +479,8 @@ export const STORE_RATES: Partial<Record<CategoryKey, EbayFeeRate>> = {
     },
     perOrderFee: 'standard',
   },
+  // Seller Center Store table: "Women’s Bags & Handbags — 13% if total
+  // amount of the sale is $2,000 or less ... 7% if ... over $2,000."
   womens_bags: {
     category: 'womens_bags',
     label: "Women's bags",

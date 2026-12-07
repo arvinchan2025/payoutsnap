@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import { EBAY_FEE_SOURCES } from '../data/ebay-fees-us';
 import {
-  BRAND_DEFINITION,
   OG_IMAGES,
   PATHS,
   RATES_CHECKED_ISO,
@@ -13,7 +12,7 @@ import {
 } from '../data/site';
 
 const title =
-  'PayoutSnap — Fee Calculators for eBay, PayPal & More';
+  'PayoutSnap — Fee Calculators for eBay Sellers & More';
 const description =
   'PayoutSnap is a hub of free fee calculators for online sellers. Start with the eBay fee calculator for rates, sales tax handling, payout, and net profit.';
 
@@ -23,7 +22,7 @@ const organizationSchema = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: absoluteUrl('/brand/payoutsnap-icon.png'),
-  description: BRAND_DEFINITION,
+  description,
   knowsAbout: [
     'eBay seller fees',
     'marketplace fee calculators',

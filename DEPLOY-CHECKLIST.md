@@ -6,7 +6,7 @@ Mark each item only after it is done in the Cloudflare / Google / Bing / pvuv.ai
 
 - [x] Cloudflare Pages project `payoutsnap` created (direct upload, not a Worker).
 - [x] Production branch `main`; `npm run build` passed with 6 HTML pages and a single
-      `sitemap.xml`; 43 tests passed.
+      `sitemap.xml`; 46 tests passed.
 - [x] Production deployment uploaded:
       https://payoutsnap.pages.dev (alias) and
       https://589072d5.payoutsnap.pages.dev.

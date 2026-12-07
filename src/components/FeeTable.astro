@@ -1,9 +1,11 @@
 ---
 import {
+  EBAY_FEE_SOURCES,
   NON_STORE_CATEGORY_KEYS,
   NON_STORE_RATES,
   RATES_EFFECTIVE_DATE,
   STANDARD_PER_ORDER_FEE,
+  STORE_RATES,
   type EbayFeeRate,
 } from '../data/ebay-fees-us';
 import { formatCents } from '../lib/calc-ebay';
@@ -36,9 +38,11 @@ function notesFor(rate: EbayFeeRate): string {
     case 'tiered':
       return 'Tiered: each portion of the sale is charged at its own rate.';
     case 'whole':
-      return `${rate.label} over ${formatRateThreshold(
+      return `At or below ${formatRateThreshold(
         rate.rule.thresholdCents,
-      )}: the whole amount is charged at ${
+      )}: ${rate.rule.atOrBelowRatePct}% of the whole sale; over ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )} the whole amount is charged at ${
         rate.rule.aboveRatePct
       }%, not just the part above ${formatRateThreshold(
         rate.rule.thresholdCents,
@@ -57,6 +61,14 @@ function notesFor(rate: EbayFeeRate): string {
 const sourceUrls = [
   ...new Set(rates.map((rate) => rate.sourceUrl)),
 ];
+
+const sourceLabels: Record<string, string> = {
+  [EBAY_FEE_SOURCES.sellerCenter]: 'eBay Seller Center — seller fees',
+  [EBAY_FEE_SOURCES.helpCenter]: 'eBay Help Center — selling fees',
+};
+
+const womensStoreRate = STORE_RATES.womens_bags;
+const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
 ---
 
 <section class="section" id="rate-reference" aria-labelledby="rate-reference-title">
@@ -119,16 +131,25 @@ const sourceUrls = [
             <td class="table-source" colspan="4">
               Official source:
               {
-                sourceUrls.map((url) => (
-                  <a href={url} rel="noopener" target="_blank">
-                    eBay Seller Center — seller fees
-                  </a>
+                sourceUrls.map((url, index) => (
+                  <>
+                    {index > 0 && ' · '}
+                    <a href={url} rel="noopener" target="_blank">
+                      {sourceLabels[url] ?? 'eBay fee page'}
+                    </a>
+                  </>
                 ))
               }
             </td>
           </tr>
         </tfoot>
       </table>
+
+      {womensStoreRate && (
+        <p class="rate-intro">
+          Store subscribers: {womensStoreLabel} — {notesFor(womensStoreRate)}
+        </p>
+      )}
     </div>
   </div>
 </section>
