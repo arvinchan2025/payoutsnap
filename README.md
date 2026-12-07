@@ -9,7 +9,7 @@ Production domain: **https://payoutsnap.com**
 
 ## Stack
 
-- Astro 5, static output, configured for Cloudflare Pages (production deployment pending)
+- Astro 5, static output, deployed to Cloudflare Pages (`pages.dev` live; custom domain pending)
 - Hand-written CSS, no UI framework
 - Native TypeScript for the calculator — all amounts are integer cents internally
 - Vitest for the calculation test suite
