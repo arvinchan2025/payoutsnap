@@ -1,7 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { EBAY_FEE_SOURCES } from '../data/ebay-fees-us';
 import {
+  EBAY_FEE_SOURCES,
+  NON_STORE_CATEGORY_KEYS,
+  NON_STORE_RATES,
+  STANDARD_PER_ORDER_FEE,
+  STORE_CATEGORY_KEYS,
+} from '../data/ebay-fees-us';
+import {
+  BRAND_DEFINITION,
   OG_IMAGES,
   PATHS,
   RATES_CHECKED_ISO,
@@ -10,11 +17,22 @@ import {
   SITE_URL,
   absoluteUrl,
 } from '../data/site';
+import { formatCents } from '../lib/calc-ebay';
 
 const title =
   'PayoutSnap — Fee Calculators for eBay Sellers & More';
 const description =
-  'PayoutSnap is a hub of free fee calculators for online sellers. Start with the eBay fee calculator for rates, sales tax handling, payout, and net profit.';
+  'Free fee calculators for online sellers. Start with the 2026 U.S. eBay fee calculator for final value fees, Store rates, sales tax, payout, and profit.';
+
+const standardRule = NON_STORE_RATES.most_categories.rule;
+if (standardRule.kind !== 'tiered' || !standardRule.tiers[0]) {
+  throw new Error('Standard eBay rate must have a first tier.');
+}
+const standardFirstRate = standardRule.tiers[0].ratePct;
+const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+const nonStoreCount = NON_STORE_CATEGORY_KEYS.length;
+const storeCount = STORE_CATEGORY_KEYS.length;
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -22,12 +40,13 @@ const organizationSchema = {
   name: SITE_NAME,
   url: SITE_URL,
   logo: absoluteUrl('/brand/payoutsnap-icon.png'),
-  description,
+  description: BRAND_DEFINITION,
   knowsAbout: [
+    'online seller fee calculators',
     'eBay seller fees',
-    'marketplace fee calculators',
-    'seller payouts',
-    'sales tax handling',
+    'eBay final value fees',
+    'marketplace seller payouts',
+    'sales tax fee-base handling',
   ],
 };
 
@@ -68,8 +87,7 @@ const webApplicationSchema = {
         <p class="eyebrow">PayoutSnap · seller fee tools</p>
         <h1>Fee Calculators for Online Sellers</h1>
         <p class="lede">
-          Free calculators that show exactly what you keep after platform fees
-          — current rates, checked against official fee pages.
+          {BRAND_DEFINITION}
         </p>
       </div>
 
@@ -78,11 +96,13 @@ const webApplicationSchema = {
           <p class="eyebrow">Available now</p>
           <h2 id="entry-title">eBay Fee Calculator (2026)</h2>
           <p>
-            13.6% final value fee + $0.40 per order, with sales tax handling
+            {standardFirstRate}% standard final value fee, {perOrderLow}/{perOrderHigh} per-order
+            fee, {nonStoreCount} individual &amp; {storeCount} Store categories,
+            promoted listings, and sales tax handling.
           </p>
         </div>
         <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
-          Read / Calculate
+          Open eBay Fee Calculator
         </a>
       </section>
 
@@ -97,37 +117,41 @@ const webApplicationSchema = {
       <div class="section-head">
         <div>
           <p class="eyebrow">The hub</p>
-          <h2 id="hub-title">One place for fee math</h2>
+          <h2 id="hub-title">Transparent marketplace fee math</h2>
         </div>
         <p>
-          PayoutSnap is being built as a focused set of calculators for online
-          sellers. Each one answers the same question: after platform fees,
-          taxes, and your costs, what do you keep?
+          PayoutSnap gives online sellers one focused hub for pricing decisions.
+          Every calculator runs in your browser with no account and answers one
+          question: after platform fees, remitted sales tax, and your own costs,
+          what do you keep?
         </p>
       </div>
 
       <div class="steps">
         <article class="step">
-          <h3>Rates checked at the source</h3>
+          <h3>Official category and Store rules</h3>
           <p>
-            Each calculator uses rates checked against the platform&rsquo;s
-            official fee pages. The check date is visible, so a number never
-            looks more current than it is.
+            Every calculator pulls rates from a single source-verified data file
+            checked against the platform&rsquo;s official fee documentation,
+            including tiered thresholds, whole-amount rules, and visible check
+            dates.
           </p>
         </article>
         <article class="step">
-          <h3>Payout after sales tax</h3>
+          <h3>Accurate sales tax and shipping handling</h3>
           <p>
-            Marketplace fees can apply to the full amount of the sale,
-            including sales tax. The calculators show the fee, then remove the
-            tax that was never yours before showing your payout.
+            Marketplaces like eBay calculate percentage fees on the buyer&rsquo;s
+            full total—item price, shipping charged, and sales tax—then remit
+            the tax. PayoutSnap includes tax in the fee base and removes it
+            before showing your bank payout.
           </p>
         </article>
         <article class="step">
-          <h3>Net profit, not just fees</h3>
+          <h3>Real net profit, not just a fee estimate</h3>
           <p>
-            Item cost, shipping cost, and listing upgrades sit outside the
-            platform fee. Add them to see what is actually left after the sale.
+            Headline commission rates ignore what you paid for inventory, actual
+            shipping labels, promoted listings, and listing upgrades. Add your
+            costs to see your true take-home profit before you list.
           </p>
         </article>
       </div>
@@ -139,16 +163,18 @@ const webApplicationSchema = {
       <div class="source-box">
         <div>
           <p class="eyebrow">Rate discipline</p>
-          <h2 id="rates-title">Checked against official fee pages</h2>
+          <h2 id="rates-title">Verified against official fee pages</h2>
           <p>
-            The eBay calculator was checked on{' '}
+            The U.S. eBay fee schedule was last verified on{' '}
             <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>{' '}
-            against eBay&rsquo;s Seller Center and Help Center. The page shows
-            the check date and the source for each rate.
+            against eBay&rsquo;s Seller Center and Help Center. Every category
+            record carries a check date and official source link, and every
+            calculation runs in integer cents to prevent rounding drift.
           </p>
           <p>
-            Every calculator follows the same rule: use the published rate,
-            show the full calculation, and tell you when the data was checked.
+            Every calculator in the hub follows the same standard: use published
+            official rates, show each deduction line by line, and state when the
+            rates were last verified.
           </p>
 
           <div class="stamp">
@@ -179,16 +205,17 @@ const webApplicationSchema = {
         </div>
 
         <div>
-          <p class="eyebrow">Start here</p>
-          <h3>eBay is the first calculator</h3>
+          <p class="eyebrow">Start calculating</p>
+          <h3>U.S. eBay seller fees (2026)</h3>
           <p>
-            Enter a price, shipping, and the sales tax eBay collected to see
-            the final value fee, per-order fee, promoted listings, payout, and
-            net profit.
+            Enter item price, buyer-paid shipping, and collected sales tax to
+            calculate final value fees, per-order fees, promoted listings,
+            payout, and net profit across {nonStoreCount} individual-seller and{' '}
+            {storeCount} eBay Store categories.
           </p>
           <p>
             <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
-              Open the eBay fee calculator
+              Calculate eBay fees &amp; payout
             </a>
           </p>
 

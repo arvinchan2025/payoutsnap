@@ -9,10 +9,10 @@ export const SITE_URL = 'https://payoutsnap.com';
 export const SITE_NAME = 'PayoutSnap';
 
 /**
- * 全站统一实体定义。About 页、首页首段必须逐字一致，不做改写。
+ * 全站统一实体定义。首页、About 页与 llms.txt 逐字一致，不做改写。
  */
 export const BRAND_DEFINITION =
-  'PayoutSnap is an eBay fee calculator that applies current U.S. fee rates to the full amount of the sale so that sellers can see exactly what lands in their bank account.';
+  'PayoutSnap is a free online seller fee calculator hub that applies verified marketplace fee rules—including shipping and sales tax handling—so sellers can see their exact payout and net profit before listing.';
 
 function formatDateLabel(isoDate: string): string {
   return new Intl.DateTimeFormat('en-US', {

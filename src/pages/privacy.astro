@@ -49,9 +49,10 @@ const webPageSchema = {
       <p class="eyebrow">Your data</p>
       <h1>Privacy Policy</h1>
       <p class="lede">
-        PayoutSnap is a browser-based eBay fee calculator. You do not need an
-        account, and the amounts you type are calculated locally. One visit
-        analytics tool, pvuv.ai, measures page visits.
+        PayoutSnap provides browser-based fee calculators for online sellers,
+        starting with U.S. eBay seller fees. You do not need an account, and the
+        amounts you type are calculated locally. One visit analytics tool,
+        pvuv.ai, measures page visits.
       </p>
       <p class="updated">
         Last updated <time datetime={LEGAL_LAST_UPDATED_ISO}>{LEGAL_LAST_UPDATED_LABEL}</time>
@@ -87,12 +88,12 @@ const webPageSchema = {
 
       <h2>Hosting and server logs</h2>
       <p>
-        This site is served by Cloudflare Pages. Like most hosting providers,
-        Cloudflare processes standard technical request data &mdash; such as an
-        IP address, browser type, requested URL, and timestamp &mdash; to
-        deliver the site, protect it from abuse, and keep it available.
-        PayoutSnap does not combine those request logs with calculator inputs,
-        because the inputs never reach the server.
+        This site is served by Cloudflare Workers static assets. Like most
+        hosting providers, Cloudflare processes standard technical request data
+        &mdash; such as an IP address, browser type, requested URL, and
+        timestamp &mdash; to deliver the site, protect it from abuse, and keep
+        it available. PayoutSnap does not combine those request logs with
+        calculator inputs, because the inputs never reach the server.
       </p>
       <p>
         Cloudflare&rsquo;s own privacy practices apply to the infrastructure it

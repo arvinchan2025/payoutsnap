@@ -28,7 +28,7 @@ const key = keyMatch[1];
 const keyFileUrl = new URL(`../public/${key}.txt`, import.meta.url);
 const keyFile = await readFile(keyFileUrl, 'utf8');
 
-if (keyFile !== key && keyFile !== `${key}\n`) {
+if (keyFile !== key && keyFile !== `${key}\n` && keyFile !== `${key}\r\n`) {
   throw new Error(
     `public/${key}.txt must contain only the key (optionally one trailing newline)`,
   );

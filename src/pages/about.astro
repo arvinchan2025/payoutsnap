@@ -19,9 +19,12 @@ import {
   absoluteUrl,
 } from '../data/site';
 
+import { formatCents } from '../lib/calc-ebay';
+import { formatRateThreshold } from '../lib/describe-rate';
+
 const title = 'About PayoutSnap | Independent eBay Fee Calculator';
 const description =
-  'PayoutSnap is an independent eBay fee calculator for U.S. sellers. See how we source rates, when we update them, and why sales tax stays out of payouts.';
+  'How PayoutSnap calculates 2026 U.S. eBay seller fees: official eBay sources, tiered vs. whole-amount rules, sales tax handling, and integer-cent accuracy.';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -31,6 +34,7 @@ const organizationSchema = {
   logo: absoluteUrl('/brand/payoutsnap-icon.png'),
   description: BRAND_DEFINITION,
   knowsAbout: [
+    'online seller fee calculators',
     'eBay seller fees',
     'eBay final value fees',
     'eBay Store subscription rates',
@@ -45,6 +49,7 @@ const aboutPageSchema = {
   name: title,
   url: absoluteUrl(PATHS.about),
   description,
+  dateModified: RATES_CHECKED_ISO,
   isPartOf: {
     '@type': 'WebSite',
     name: SITE_NAME,
@@ -63,6 +68,19 @@ if (standardRule.kind !== 'tiered' || !standardRule.tiers[0]) {
 }
 const standardFirstRate = standardRule.tiers[0].ratePct;
 
+const jewelryRule = NON_STORE_RATES.jewelry_watches.rule;
+const bullionRule = NON_STORE_RATES.bullion.rule;
+const bagsRule = NON_STORE_RATES.womens_bags.rule;
+const sneakerRule = NON_STORE_RATES.sneakers_over_150.rule;
+if (
+  jewelryRule.kind !== 'whole' ||
+  bullionRule.kind !== 'whole' ||
+  bagsRule.kind !== 'whole' ||
+  sneakerRule.kind !== 'sneakers'
+) {
+  throw new Error('Expected whole-amount and sneaker rules.');
+}
+
 const nonStoreCount = NON_STORE_CATEGORY_KEYS.length;
 const storeCount = STORE_CATEGORY_KEYS.length;
 ---
@@ -80,8 +98,9 @@ const storeCount = STORE_CATEGORY_KEYS.length;
       <p class="eyebrow">About the tool</p>
       <h1>About PayoutSnap</h1>
       <p class="lede">
-        {BRAND_DEFINITION} It is built for U.S. sellers who want a straight
-        answer before they list, not a range and not a guess.
+        {BRAND_DEFINITION} Starting with U.S. eBay seller fees, it gives sellers
+        a line-by-line answer before they list—not a rough range and not a
+        guess.
       </p>
       <p class="updated">
         Rates last checked <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>
@@ -93,28 +112,29 @@ const storeCount = STORE_CATEGORY_KEYS.length;
     <div class="prose">
       <h2>Why this calculator exists</h2>
       <p>
-        eBay fee pages are dense, category rules change, and the number people
-        remember &mdash; {standardFirstRate}% &mdash; is only one part of the calculation.
-        Shipping charged to the buyer is included in the fee base. Sales tax is
-        included in the fee base too, then removed from the seller&rsquo;s
-        payout. A calculator that ignores either detail gives a confidently
-        wrong answer.
+        eBay fee documentation spans multiple tables and category exceptions, and
+        the headline number sellers remember &mdash; {standardFirstRate}% &mdash;
+        is only one piece of the math. Shipping charged to the buyer enters the
+        final value fee base. Sales tax collected by eBay enters the fee base as
+        well, then gets removed before eBay sends your payout. Any calculator
+        that skips shipping, ignores sales tax, or mixes up tiered and
+        whole-amount thresholds gives a confidently wrong payout.
       </p>
       <p>
-        PayoutSnap keeps the whole calculation in one place. You enter the
-        price, shipping, tax, category, and optional costs. The page shows the
-        final value fee, the per-order fee, any promoted listings fee, the
-        sales tax that was never yours, the payout eBay sends to your bank, and
-        the profit left after your own costs.
+        PayoutSnap puts the complete calculation in one place using integer-cent
+        arithmetic so rounding never drifts. Enter your item price, shipping
+        charged, collected sales tax, category, Store status, and optional
+        seller costs to see the final value fee, per-order fee, promoted
+        listings fee, remitted sales tax, bank payout, and true net profit.
       </p>
 
-      <h2>How the rates are checked</h2>
+      <h2>How the rates and formulas are verified</h2>
       <p>
-        Every rate lives in one data file in the site source. Each record
-        carries a rate date and a category key. The table currently covers{' '}
-        {nonStoreCount} individual-seller categories and {storeCount} eBay
-        Store categories. Rates were checked against two eBay pages on{' '}
-        {RATES_CHECKED_LABEL}:
+        Every fee rule lives in a single source-of-truth data module in the site
+        codebase, complete with an effective check date and official source URL.
+        The U.S. eBay dataset covers {nonStoreCount} individual-seller
+        categories and {storeCount} eBay Store categories, verified against two
+        official eBay pages on {RATES_CHECKED_LABEL}:
       </p>
       <ul>
         <li>
@@ -123,7 +143,7 @@ const storeCount = STORE_CATEGORY_KEYS.length;
             rel="noopener"
             target="_blank"
           >
-            eBay Seller Center: start selling on eBay
+            eBay Seller Center: start selling on eBay (seller fees)
           </a>
         </li>
         <li>
@@ -137,33 +157,47 @@ const storeCount = STORE_CATEGORY_KEYS.length;
         </li>
       </ul>
       <p>
-        The calculator&rsquo;s arithmetic has an automated test suite covering
-        tiered rates, whole-amount thresholds, the sneaker exception, Store
-        fallback, sales tax, rounding, and seller costs. The suite also
-        reproduces the worked examples published on eBay&rsquo;s Seller Center
-        and Help Center fee pages, including a Store comparison. Tests help
-        catch arithmetic mistakes. They do not replace eBay&rsquo;s invoice,
-        which is the final authority on what you were charged.
+        The calculation engine runs in a fixed sequence: buyer total (item price
+        + shipping charged + sales tax) &rarr; final value fee &rarr; per-order
+        fee &rarr; Promoted Listings ad fee &rarr; total eBay fees &rarr; bank
+        payout (subtracting eBay fees and remitted sales tax) &rarr; net profit
+        after your costs. It strictly separates progressive{' '}
+        <strong>tiered</strong> categories (where each dollar slice uses its own
+        rate) from <strong>whole-amount</strong> categories &mdash; such as
+        Jewelry &amp; watches ({formatRateThreshold(jewelryRule.thresholdCents)}
+        ), Bullion ({formatRateThreshold(bullionRule.thresholdCents)}), and
+        Women&rsquo;s bags &amp; handbags ({formatRateThreshold(bagsRule.thresholdCents)}
+        ) &mdash; where crossing the threshold changes the rate on the entire
+        sale, plus the {formatRateThreshold(sneakerRule.thresholdCents)}+
+        sneaker per-order fee waiver.
+      </p>
+      <p>
+        An automated test suite verifies tiered thresholds, whole-amount switches,
+        sneaker waivers, Store fallback behavior, sales tax handling, cent
+        rounding, and the worked seller examples published on eBay&rsquo;s
+        Seller Center and Help Center pages. Automated tests prevent arithmetic
+        regressions, while your eBay invoice remains the final authority on any
+        actual charge.
       </p>
 
       <h2>What the calculator does</h2>
       <ul>
         <li>
-          Calculates U.S. single-item sales using the published final value fee
-          for the selected category.
+          Calculates U.S. single-item eBay sales using the published final value
+          fee and per-order fee for your selected category.
         </li>
         <li>
-          Includes shipping charged to the buyer and sales tax in the fee base,
-          then subtracts the sales tax from your payout.
+          Includes buyer-paid shipping and collected sales tax in the fee base,
+          then subtracts remitted sales tax before showing your eBay payout.
         </li>
         <li>
-          Switches between individual-seller and eBay Store rates. If a category
-          has no separate Store rate, it falls back to the non-Store rate and
-          says so.
+          Switches between {nonStoreCount} individual-seller and {storeCount}{' '}
+          eBay Store category rules, automatically falling back to the non-Store
+          rate with a visible notice when no separate Store rate exists.
         </li>
         <li>
-          Subtracts item cost, actual shipping cost, listing upgrades, and any
-          other listing fees to estimate net profit.
+          Subtracts item cost (COGS), actual shipping label cost, and other
+          listing fees to show net profit alongside effective fee rate.
         </li>
       </ul>
 
@@ -171,26 +205,27 @@ const storeCount = STORE_CATEGORY_KEYS.length;
       <ul>
         <li>
           It does not connect to your eBay account, read your orders, or upload
-          your sale details. All calculation happens in your browser.
+          your sale figures. Every calculation runs locally in your browser.
         </li>
         <li>
-          It models a single-item order. Multi-item orders, quantity listings,
-          and combined shipping can produce different per-item fee results.
+          It models a single-item U.S. order. Multi-item orders, quantity
+          listings, international fees, and below-standard seller surcharges can
+          produce different charges.
         </li>
         <li>
-          It does not estimate income tax, VAT, or any tax other than the sales
-          tax amount you enter.
+          It does not estimate income tax, VAT, or any tax beyond the collected
+          sales tax dollar amount you enter.
         </li>
         <li>
-          It does not automatically count insertion fees. The first{' '}
+          It does not automatically count monthly insertion quotas. The first{' '}
           {INSERTION_FEE.freeListingsPerMonth} listings per month are free on
-          eBay; after that, add the ${(INSERTION_FEE.perExtraListingCents / 100).toFixed(2)}-per-listing
-          charge to &ldquo;Other listing fees.&rdquo;
+          eBay; after that, enter the {formatCents(INSERTION_FEE.perExtraListingCents)}-per-listing
+          insertion fee in &ldquo;Other listing fees.&rdquo;
         </li>
         <li>
-          It does not cover categories outside the rate tables, eBay sites
-          outside the United States, or fees that eBay has changed since the
-          check date shown above.
+          It does not cover categories outside the published rate tables,
+          non-U.S. eBay sites, or fee updates published after{' '}
+          {RATES_CHECKED_LABEL}.
         </li>
       </ul>
 

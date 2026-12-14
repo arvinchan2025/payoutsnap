@@ -47,12 +47,20 @@ const breadcrumbSchema =
     ? {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbs.map((crumb, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: crumb.name,
-          item: absoluteUrl(crumb.path),
-        })),
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: absoluteUrl(PATHS.home),
+          },
+          ...breadcrumbs.map((crumb, index) => ({
+            '@type': 'ListItem',
+            position: index + 2,
+            name: crumb.name,
+            item: absoluteUrl(crumb.path),
+          })),
+        ],
       }
     : null;
 
@@ -211,8 +219,9 @@ const isCurrent = (target: string) => {
               <span>{SITE_NAME}</span>
             </a>
             <p class="footer-tagline">
-              Fee math for U.S. eBay sellers. See the fees, the tax that was
-              never yours, and the money that actually reaches your bank.
+              Free fee calculators for online sellers, starting with U.S. eBay
+              seller fees. See exact platform fees, remitted sales tax, payout,
+              and net profit.
             </p>
           </div>
 

@@ -67,6 +67,20 @@ const sourceLabels: Record<string, string> = {
   [EBAY_FEE_SOURCES.helpCenter]: 'eBay Help Center — selling fees',
 };
 
+const storeHighlights = (
+  [
+    'most_categories',
+    'cameras_phones_consumer_electronics',
+    'computers',
+    'video_game_consoles',
+    'trading_cards',
+    'sneakers_over_150',
+  ] as const
+)
+  .map((key) => STORE_RATES[key])
+  .filter((rate): rate is EbayFeeRate => Boolean(rate))
+  .map((rate) => `${rate.label}: ${describeFeeRule(rate.rule)}`);
+
 const womensStoreRate = STORE_RATES.womens_bags;
 const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
 ---
@@ -75,12 +89,12 @@ const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
   <div class="shell">
     <div class="section-head">
       <div>
-        <p class="eyebrow">Rate reference</p>
-        <h2 id="rate-reference-title">eBay fee rates for individual sellers</h2>
+        <p class="eyebrow">2026 U.S. rate reference</p>
+        <h2 id="rate-reference-title">2026 U.S. eBay fee rates for individual sellers</h2>
       </div>
       <p>
-        The calculator uses the same published rates shown below. Store rates
-        switch on in the calculator when you enable the Store toggle.
+        The calculator pulls directly from these published non-Store rates. Turn
+        on the Store toggle above to switch to eBay Store category rates.
       </p>
     </div>
 
@@ -89,14 +103,15 @@ const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
         Rates checked against eBay's official seller fee page on {RATES_EFFECTIVE_DATE}.
       </p>
       <p class="rate-intro">
-        eBay calculates the final value fee on the item price plus shipping plus
-        sales tax — so the fee is charged on money you never receive.
+        eBay calculates the final value fee on the total amount of the sale
+        (item price + shipping charged + sales tax)—so percentage fees apply to
+        collected sales tax even though eBay remits it.
       </p>
 
       <table class="rate-table" id="rate-table">
         <caption class="visually-hidden">
-          eBay individual-seller category rates, per-order fees, and rate
-          calculation notes
+          2026 U.S. eBay individual-seller category rates, per-order fees, and
+          rate calculation notes
         </caption>
         <thead>
           <tr>
@@ -145,11 +160,16 @@ const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
         </tfoot>
       </table>
 
-      {womensStoreRate && (
-        <p class="rate-intro">
-          Store subscribers: {womensStoreLabel} — {notesFor(womensStoreRate)}
-        </p>
-      )}
+      <p class="rate-intro">
+        <strong>eBay Store highlights:</strong>{' '}
+        {storeHighlights.join(' · ')}.
+        {womensStoreRate && (
+          <>
+            {' '}
+            {womensStoreLabel} — {notesFor(womensStoreRate)}
+          </>
+        )}
+      </p>
     </div>
   </div>
 </section>

@@ -4,7 +4,12 @@ import FeeCalculator from '../components/FeeCalculator.astro';
 import FeeTable from '../components/FeeTable.astro';
 import {
   EBAY_FEE_SOURCES,
+  INSERTION_FEE,
+  NON_STORE_CATEGORY_KEYS,
   NON_STORE_RATES,
+  STANDARD_PER_ORDER_FEE,
+  STORE_CATEGORY_KEYS,
+  STORE_RATES,
 } from '../data/ebay-fees-us';
 import {
   OG_IMAGES,
@@ -16,19 +21,50 @@ import {
   absoluteUrl,
 } from '../data/site';
 import { calculateEbayFees, formatCents } from '../lib/calc-ebay';
+import { formatRateThreshold } from '../lib/describe-rate';
 
 const title =
   'eBay Fee Calculator 2026 — Fees & Real Payout | PayoutSnap';
 const socialTitle =
   'eBay Fee Calculator 2026 — Exact Fees & Your Real Payout';
-const description =
-  'Use this eBay fee calculator to see the final value fee, per-order fee, promoted listings, sales tax, payout, and net profit on a U.S. sale.';
 
 const standardRule = NON_STORE_RATES.most_categories.rule;
-if (standardRule.kind !== 'tiered' || !standardRule.tiers[0]) {
-  throw new Error('Standard eBay rate must have a first tier.');
+if (
+  standardRule.kind !== 'tiered' ||
+  !standardRule.tiers[0] ||
+  !standardRule.tiers[1] ||
+  standardRule.tiers[0].upToCents === null
+) {
+  throw new Error('Standard eBay rate must have two tiers.');
 }
 const standardFirstRate = standardRule.tiers[0].ratePct;
+const standardSecondRate = standardRule.tiers[1].ratePct;
+const standardThreshold = formatRateThreshold(standardRule.tiers[0].upToCents);
+
+const sneakerNonStore = NON_STORE_RATES.sneakers_over_150.rule;
+const sneakerStore = STORE_RATES.sneakers_over_150?.rule;
+if (
+  sneakerNonStore.kind !== 'sneakers' ||
+  !sneakerStore ||
+  sneakerStore.kind !== 'sneakers'
+) {
+  throw new Error('Sneaker fee rules must be defined.');
+}
+const sneakerThreshold = formatRateThreshold(sneakerNonStore.thresholdCents);
+const sneakerNonStoreRate = sneakerNonStore.atOrAboveRatePct;
+const sneakerStoreRate = sneakerStore.atOrAboveRatePct;
+const sneakerBelowRate = sneakerNonStore.belowThresholdRatePct;
+
+const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+const perOrderThreshold = formatRateThreshold(
+  STANDARD_PER_ORDER_FEE.atOrBelowCents,
+);
+const extraInsertionFee = formatCents(INSERTION_FEE.perExtraListingCents);
+const nonStoreCount = NON_STORE_CATEGORY_KEYS.length;
+const storeCount = STORE_CATEGORY_KEYS.length;
+
+const description = `Free 2026 U.S. eBay fee calculator with ${standardFirstRate}% standard, special category, and Store rates. See final value fees, sales tax impact, payout, and net profit.`;
 
 const shippingTaxExample = calculateEbayFees({
   itemPriceCents: 10_000,
@@ -62,30 +98,53 @@ const example = calculateEbayFees({
   hasStore: false,
 });
 
+const shippingTaxExtraFee = formatCents(
+  shippingTaxExample.feeTotalCents - example.feeTotalCents,
+);
+
+const howToSteps = [
+  {
+    name: 'Choose your category and eBay Store status',
+    text: `Select one of ${nonStoreCount} individual-seller categories—or turn on the Store toggle to unlock ${storeCount} eBay Store rates across electronics, computers, video game consoles, trading cards, sneakers, and more.`,
+  },
+  {
+    name: 'Enter item price, buyer-paid shipping, and sales tax',
+    text: 'Type the item price, what you charge the buyer for shipping, and the exact dollar amount of sales tax eBay collected (not a tax rate percentage). Leave tax at $0 if none applies.',
+  },
+  {
+    name: 'Add your Promoted Listings ad rate',
+    text: 'If you promoted the listing, enter your ad percentage. eBay calculates the ad fee on the full sale total, including shipping and sales tax. Leave it at 0% for organic sales.',
+  },
+  {
+    name: 'Add your item, shipping label, and listing costs',
+    text: `Enter what you paid for the item, your actual shipping label cost, and any other listing fees (such as ${extraInsertionFee} insertion fees after ${INSERTION_FEE.freeListingsPerMonth} free monthly listings) to turn eBay payout into net profit.`,
+  },
+];
+
 const faqs = [
   {
-    q: 'What does this eBay fee calculator show?',
-    a: 'It shows the final value fee for your category, the per-order fee, any promoted listings fee, the sales tax eBay returns, your eBay payout, and your net profit after item, shipping, and listing costs. The result updates as you type, and the calculator runs entirely in your browser.',
-  },
-  {
-    q: 'Should I enter a sales tax rate or the tax amount?',
-    a: 'Enter the dollar amount of sales tax that eBay collected, not a tax rate. eBay includes that amount in the final value fee base, then remits it, so PayoutSnap subtracts it before showing your payout. Leave the field at zero if the buyer paid no sales tax.',
-  },
-  {
-    q: 'Does this calculator work with an eBay Store subscription?',
-    a: 'Yes. Turn on the Store toggle to use Store rates for the categories where eBay publishes them. If a category has no separate Store rate, the calculator falls back to the non-Store rate and shows a warning. You can compare Store and non-Store results by toggling it on and off.',
-  },
-  {
-    q: 'Why is the payout lower than the buyer’s total?',
-    a: 'The buyer’s total can include sales tax that was never yours, and eBay deducts the final value fee, per-order fee, and any promoted listings fee before paying you. PayoutSnap removes the sales tax and those fees, then subtracts your item, shipping, and listing costs to show net profit.',
+    q: 'How much does eBay charge in seller fees in 2026?',
+    a: `In most U.S. categories without a Store subscription, eBay charges a ${standardFirstRate}% final value fee on the first ${standardThreshold} of the total sale (${standardSecondRate}% above ${standardThreshold}), plus a ${perOrderLow} per-order fee at ${perOrderThreshold} or less or ${perOrderHigh} above ${perOrderThreshold}. Special categories such as books, coins, trading cards, jewelry, watches, handbags, bullion, guitars, heavy equipment, and sneakers at ${sneakerThreshold}+ use separate rates. This calculator runs free in your browser with no login.`,
   },
   {
     q: 'Does eBay charge fees on shipping and sales tax?',
-    a: `Yes. eBay applies the final value fee to the item price plus shipping plus sales tax. On a $100 item with $10 shipping and $8 sales tax, the total is ${shippingTaxExample.formatted.total}. At ${standardFirstRate}%, the final value fee is ${shippingTaxExample.formatted.fvf}, the per-order fee is ${shippingTaxExample.formatted.perOrderFee}, and the ${shippingTaxExample.formatted.salesTax} tax is returned. The payout is ${shippingTaxExample.formatted.payout} before your costs.`,
+    a: `Yes. eBay calculates the final value fee on the total amount of the sale: item price plus shipping charged to the buyer plus sales tax. On a $100 item with $10 shipping and $8 sales tax, the total is ${shippingTaxExample.formatted.total}. At ${standardFirstRate}%, the final value fee is ${shippingTaxExample.formatted.fvf}, the per-order fee is ${shippingTaxExample.formatted.perOrderFee}, and the ${shippingTaxExample.formatted.salesTax} tax is remitted—leaving a ${shippingTaxExample.formatted.payout} payout before your costs.`,
   },
   {
-    q: 'Are eBay Store subscriptions worth it for a small seller?',
-    a: `On a $500 phone with $5 shipping and ${formatCents(3_535)} sales tax, the total is ${storeExampleWithStore.formatted.total}. The non-Store fee is ${storeExampleWithoutStore.formatted.feeTotal}; the Store cell-phone fee is ${storeExampleWithStore.formatted.feeTotal}, a ${storeExampleSaving} saving on that sale. A Basic Store at $21.95/month breaks even on the first phone; any additional qualifying sale makes the Store cheaper.`,
+    q: 'Why is my eBay payout lower than the buyer’s total?',
+    a: 'The buyer’s total often includes sales tax that eBay collects and remits to the state, so that money is never seller revenue. eBay also deducts the final value fee, per-order fee, and any promoted listings fee before releasing funds. Enter the exact dollar amount of sales tax collected—not a percentage rate—so PayoutSnap includes it in the fee base and removes it from your payout.',
+  },
+  {
+    q: 'Are eBay Store subscriptions worth it for lower fees?',
+    a: `Turn on the Store toggle to compare rates directly; categories without a separate Store rate automatically fall back to the non-Store rate with a notice. On a $500 phone with $5 shipping and ${formatCents(3_535)} sales tax (${storeExampleWithStore.formatted.total} total), non-Store fees are ${storeExampleWithoutStore.formatted.feeTotal} versus ${storeExampleWithStore.formatted.feeTotal} with a Store—saving ${storeExampleSaving} on one order, which covers a $21.95/month Basic Store on the first sale.`,
+  },
+  {
+    q: `How do eBay sneaker fees work for pairs at ${sneakerThreshold} or more?`,
+    a: `For qualifying athletic shoes sold at ${sneakerThreshold} or above, eBay charges a flat ${sneakerNonStoreRate}% final value fee for individual sellers—or ${sneakerStoreRate}% with an eBay Store—and waives the standard ${perOrderLow}/${perOrderHigh} per-order fee completely. If the total sale is below ${sneakerThreshold}, eBay applies the standard ${sneakerBelowRate}% rate plus the per-order fee instead.`,
+  },
+  {
+    q: 'How are eBay Promoted Listings and insertion fees calculated?',
+    a: `Promoted Listings ad fees apply as a percentage of the total amount of the sale (item price + shipping charged + sales tax) and appear alongside final value fees in your eBay payout. Insertion fees are separate: eBay includes ${INSERTION_FEE.freeListingsPerMonth} free listings per month, then charges ${extraInsertionFee} per extra listing. Add extra insertion fees or upgrades under “Other listing fees” to include them in net profit.`,
   },
 ];
 
@@ -99,6 +158,14 @@ const webApplicationSchema = {
   operatingSystem: 'Any',
   browserRequirements: 'Requires JavaScript',
   isAccessibleForFree: true,
+  dateModified: RATES_CHECKED_ISO,
+  featureList: [
+    `2026 U.S. eBay final value fees across ${nonStoreCount} individual-seller and ${storeCount} eBay Store categories`,
+    `Standard ${perOrderLow}/${perOrderHigh} per-order fee and ${sneakerThreshold}+ sneaker fee waiver`,
+    'Sales tax inclusion in the fee base and deduction from bank payout',
+    'Promoted Listings ad fee calculation on the total sale amount',
+    'Net profit calculation after item cost, actual shipping, and other listing fees',
+  ],
   offers: {
     '@type': 'Offer',
     price: '0',
@@ -110,6 +177,20 @@ const webApplicationSchema = {
     url: SITE_URL,
     logo: absoluteUrl('/brand/payoutsnap-icon.png'),
   },
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to calculate U.S. eBay seller fees and real payout',
+  description:
+    'Enter your U.S. eBay sale details, category, Store status, and costs to calculate final value fees, per-order fees, sales tax impact, bank payout, and net profit.',
+  step: howToSteps.map((step, index) => ({
+    '@type': 'HowToStep',
+    position: index + 1,
+    name: step.name,
+    text: step.text,
+  })),
 };
 
 const faqSchema = {
@@ -133,7 +214,7 @@ const faqSchema = {
   description={description}
   path={PATHS.ebayFeeCalculator}
   ogImage={OG_IMAGES[PATHS.ebayFeeCalculator]}
-  jsonLd={[webApplicationSchema, faqSchema]}
+  jsonLd={[webApplicationSchema, howToSchema, faqSchema]}
   breadcrumbs={[
     { name: 'eBay Fee Calculator', path: PATHS.ebayFeeCalculator },
   ]}
@@ -142,17 +223,19 @@ const faqSchema = {
     <div class="shell">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">U.S. eBay seller fees</p>
+          <p class="eyebrow">U.S. eBay seller fees · 2026 rates</p>
           <h1>
             eBay Fee Calculator
             <span class="h1-tail">for a single sale</span>
           </h1>
           <p class="lede">
-            This focused eBay fee calculator is for U.S. sellers who want the
-            numbers behind a sale. Enter the item price, shipping charged to
-            the buyer, and the sales tax eBay collected. The page shows the
-            category fee, per-order fee, promoted listings, sales tax returned,
-            payout, and net profit after your costs. No account is needed.
+            Calculate exact 2026 U.S. eBay seller fees, bank payout, and net
+            profit on a single sale. In most categories, eBay charges a{' '}
+            {standardFirstRate}% final value fee up to {standardThreshold} (
+            {standardSecondRate}% above) plus {perOrderLow} at{' '}
+            {perOrderThreshold} or less or {perOrderHigh} above—calculated on
+            item price, shipping charged, and sales tax. Free, browser-only, no
+            account required.
           </p>
           <div class="hero-actions">
             <a class="button button-primary" href="#calculator">
@@ -165,21 +248,23 @@ const faqSchema = {
           <ul class="trust-list" aria-label="Calculator facts">
             <li>Runs in your browser</li>
             <li>No login</li>
-            <li>Store rates included</li>
+            <li>{nonStoreCount} individual &amp; {storeCount} Store categories</li>
           </ul>
         </div>
 
-        <aside class="hero-note" aria-label="What this page calculates">
-          <p class="eyebrow">What you get</p>
+        <aside class="hero-note" aria-label="eBay fee formula summary">
+          <p class="eyebrow">The eBay fee formula</p>
           <p>
-            The full fee stack, not just the headline percentage: final value
-            fee, per-order fee, ads, sales tax returned, payout, and net profit.
+            <strong>Fee base</strong> = Item price + Shipping charged + Sales
+            tax. eBay deducts the final value fee, per-order fee, and promoted
+            listings from this total, then remits the sales tax before sending
+            your <strong>payout</strong>.
           </p>
           <p>
-            Rates were checked {RATES_CHECKED_LABEL}. Your invoice remains the
+            Rates verified {RATES_CHECKED_LABEL}. Your eBay invoice remains the
             final authority.
           </p>
-          <a href="#rate-table">see the full rate table below</a>
+          <a href="#rate-table">See all {nonStoreCount} category rates below</a>
         </aside>
       </div>
     </div>
@@ -191,36 +276,43 @@ const faqSchema = {
     <div class="shell">
       <div class="section-head">
         <div>
-          <p class="eyebrow">The output</p>
-          <h2 id="shows-title">What this calculator shows</h2>
+          <p class="eyebrow">The breakdown</p>
+          <h2 id="shows-title">How eBay seller fees and payouts are calculated</h2>
         </div>
         <p>
-          One sale produces three useful numbers: what eBay keeps, what reaches
-          your bank, and what you actually earned.
+          Every U.S. eBay sale comes down to three distinct numbers: total fees
+          eBay keeps, the bank payout after sales tax is remitted, and your true
+          net profit after costs.
         </p>
       </div>
       <div class="steps">
         <article class="step">
-          <h3>Every eBay fee</h3>
+          <h3>Final value, per-order, and ad fees</h3>
           <p>
-            The final value fee uses your category and the Store toggle. The
-            per-order fee is added once, and promoted listings are calculated
-            from the rate you enter.
+            eBay applies your category&rsquo;s tiered or whole-amount final
+            value fee rate to the buyer&rsquo;s full order total, adds the{' '}
+            {perOrderLow}/{perOrderHigh} per-order fee (waived on sneakers at{' '}
+            {sneakerThreshold}+), and adds any Promoted Listings percentage on
+            that same total.
           </p>
         </article>
         <article class="step">
-          <h3>Your payout</h3>
+          <h3>Your eBay payout after sales tax</h3>
           <p>
-            Sales tax is included in the fee base, then removed from the
-            payout because eBay remits it. What remains is the amount eBay
-            sends toward your bank account.
+            Sales tax increases your final value fee because eBay includes it in
+            the fee base, even though eBay remits the tax directly to the state.
+            PayoutSnap removes both eBay&rsquo;s fees and the remitted sales tax
+            so you see what actually reaches your bank account.
           </p>
         </article>
         <article class="step">
-          <h3>Your net profit</h3>
+          <h3>Net profit after your seller costs</h3>
           <p>
-            Add item cost, actual shipping cost, and listing fees to see what
-            is left after both eBay&rsquo;s charges and your own expenses.
+            Platform fees are only part of your margin. Subtract your item cost
+            (COGS), actual shipping label cost, and extra listing fees—such as{' '}
+            {extraInsertionFee} insertion fees beyond your{' '}
+            {INSERTION_FEE.freeListingsPerMonth} free monthly listings—to see
+            what you truly earned.
           </p>
         </article>
       </div>
@@ -232,42 +324,23 @@ const faqSchema = {
       <div class="section-head">
         <div>
           <p class="eyebrow">How to use it</p>
-          <h2 id="use-title">Four fields that change the answer</h2>
+          <h2 id="use-title">How to use the eBay fee calculator</h2>
         </div>
         <p>
-          The calculator starts with a $100 example. Replace it with the real
-          numbers from your sale.
+          The calculator opens with a $100 baseline in most categories. Replace
+          the inputs below with your actual listing numbers to preview fees and
+          profit before you list.
         </p>
       </div>
       <div class="steps">
-        <article class="step">
-          <h3>Choose the category</h3>
-          <p>
-            Most categories use the standard tiered rate, but books, coins, jewelry,
-            bullion, watches, sneakers, and other categories differ.
-          </p>
-        </article>
-        <article class="step">
-          <h3>Enter shipping and tax</h3>
-          <p>
-            Use the shipping you charged the buyer and the exact sales tax eBay
-            collected. Do not estimate a tax rate here.
-          </p>
-        </article>
-        <article class="step">
-          <h3>Add promotions</h3>
-          <p>
-            If the listing uses promoted listings, enter the ad rate as a
-            percentage. Otherwise leave it at zero.
-          </p>
-        </article>
-        <article class="step">
-          <h3>Add your costs</h3>
-          <p>
-            Item cost, actual shipping, and listing upgrades turn the eBay
-            payout into a net-profit number.
-          </p>
-        </article>
+        {
+          howToSteps.map((step) => (
+            <article class="step">
+              <h3>{step.name}</h3>
+              <p>{step.text}</p>
+            </article>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -276,28 +349,36 @@ const faqSchema = {
     <div class="shell">
       <div class="tax-feature">
         <div>
-          <p class="eyebrow">Worked example</p>
-          <h2 id="example-title">$100 item, most categories</h2>
+          <p class="eyebrow">Worked examples</p>
+          <h2 id="example-title">$100 eBay sale: baseline vs. shipping and tax</h2>
           <p>
-            A $100 item with no shipping, no sales tax, no Store subscription,
-            and no promoted listings produces {example.formatted.fvf} in final
-            value fees and {example.formatted.perOrderFee} in per-order fees.
+            On a $100 item in most categories with no shipping, no sales tax, no
+            Store subscription, and no ads, eBay charges {example.formatted.fvf}{' '}
+            ({standardFirstRate}%) plus the {example.formatted.perOrderFee}{' '}
+            per-order fee—{example.formatted.feeTotal} in total fees, leaving a{' '}
+            <strong>{example.formatted.payout}</strong> payout.
           </p>
           <p>
-            eBay keeps {example.formatted.feeTotal}, so the payout is{' '}
-            {example.formatted.payout}. If the buyer had paid sales tax, that
-            tax would also be removed before the payout reached you.
+            Add $10 buyer-paid shipping and $8 collected sales tax to that same
+            $100 item and the fee base rises to{' '}
+            {shippingTaxExample.formatted.total}. Total eBay fees climb by{' '}
+            {shippingTaxExtraFee} to {shippingTaxExample.formatted.feeTotal} (
+            {shippingTaxExample.formatted.fvf} final value fee +{' '}
+            {shippingTaxExample.formatted.perOrderFee} per-order), eBay remits
+            the {shippingTaxExample.formatted.salesTax} tax, and your payout is{' '}
+            <strong>{shippingTaxExample.formatted.payout}</strong> before your
+            shipping label and item cost.
           </p>
         </div>
         <div class="tax-example" aria-label="Worked fee example">
-          <p class="tax-example-label">Example calculation</p>
+          <p class="tax-example-label">$100 item · most categories (baseline)</p>
           <div class="equation">
             <div>
               <span>Item price</span>
               <span>{example.formatted.total}</span>
             </div>
             <div>
-              <span>Final value fee</span>
+              <span>Final value fee ({standardFirstRate}%)</span>
               <span>−{example.formatted.fvf}</span>
             </div>
             <div>
@@ -314,7 +395,9 @@ const faqSchema = {
             </div>
           </div>
           <p class="tax-example-note">
-            No Store subscription, promotions, or seller costs in this example.
+            With $10 shipping + $8 sales tax, total fees rise to{' '}
+            {shippingTaxExample.formatted.feeTotal} and payout is{' '}
+            {shippingTaxExample.formatted.payout}.
           </p>
         </div>
       </div>
@@ -327,12 +410,13 @@ const faqSchema = {
     <div class="shell">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Questions</p>
-          <h2 id="questions-title">Using the eBay fee calculator</h2>
+          <p class="eyebrow">FAQ</p>
+          <h2 id="questions-title">Frequently asked questions about eBay seller fees</h2>
         </div>
         <p>
-          The details that change the result, from sales tax to Store
-          categories.
+          Direct answers on 2026 U.S. final value fees, shipping and sales tax,
+          Store break-even math, sneakers at {sneakerThreshold}+, and Promoted
+          Listings.
         </p>
       </div>
       <div class="faq-list">
@@ -353,12 +437,14 @@ const faqSchema = {
       <div class="source-box">
         <div>
           <p class="eyebrow">Rates &amp; sources</p>
-          <h2 id="sources-title">Checked against eBay&rsquo;s fee pages</h2>
+          <h2 id="sources-title">Official eBay fee sources and verification</h2>
           <p>
-            Rates were checked on{' '}
+            All {nonStoreCount} individual-seller and {storeCount} eBay Store
+            category rules were verified on{' '}
             <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time>{' '}
-            against eBay&rsquo;s Seller Center and Help Center. Each rate
-            record carries an effective date and source URL.
+            against eBay&rsquo;s Seller Center and Help Center. Each rate record
+            in PayoutSnap stores an effective check date and official source
+            URL.
           </p>
           <ul class="source-list">
             <li>
@@ -384,22 +470,23 @@ const faqSchema = {
         <div>
           <p class="eyebrow">Keep reading</p>
           <p>
-            This page is the focused calculator. The rate table above lists
-            the individual-seller categories; Store rates switch on in the
-            calculator toggle.
+            The rate table above covers all {nonStoreCount} individual-seller
+            categories, including tiered and whole-amount rules. Toggle on eBay
+            Store in the calculator to apply Store rates across {storeCount}{' '}
+            categories.
           </p>
           <div class="link-cards">
             <a class="link-card" href="#rate-table">
-              <strong>Back to the rate table</strong>
-              <span>Category rates, per-order fees, and notes</span>
+              <strong>Back to the 2026 eBay rate table</strong>
+              <span>All {nonStoreCount} individual category rates, per-order fees, and notes</span>
             </a>
             <a class="link-card" href={PATHS.about}>
-              <strong>How PayoutSnap checks rates</strong>
-              <span>Sources, update policy, and limits</span>
+              <strong>How PayoutSnap checks eBay rates</strong>
+              <span>Official sources, integer-cent math, and limits</span>
             </a>
             <a class="link-card" href={PATHS.privacy}>
               <strong>What stays in your browser</strong>
-              <span>Privacy policy for the calculator</span>
+              <span>Privacy policy for the calculators</span>
             </a>
           </div>
           <p>

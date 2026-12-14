@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-14 — SEO and GEO copywriting optimization
+
+- Unified `BRAND_DEFINITION` across the homepage, About page, `Organization` JSON-LD, and `/llms.txt` while preserving the 14-day launch freeze on all URLs, `<title>`, `<h1>`, canonical tags, and OG images.
+- Replaced hardcoded rate copy and the `"Read / Calculate"` CTA on `/` with data-derived rates from `src/data/ebay-fees-us.ts` and descriptive internal anchor text (`"Open eBay Fee Calculator"`).
+- Upgraded `/ebay-fee-calculator/` with an answer-first hero formula summary, dual `$100` baseline vs. `$100 + $10 shipping + $8 sales tax` worked examples, 6 search-intent FAQs synced 1:1 with `FAQPage` JSON-LD, `HowTo` JSON-LD, and eBay Store category rate highlights in `FeeTable.astro`.
+- Expanded `/about/` methodology details (integer-cent calculation order, tiered vs. whole-amount rules, and sneaker `$150+` waiver), added `Home` as position 1 in `BreadcrumbList` JSON-LD, and fixed the hosting description in `/privacy/` from Cloudflare Pages to Cloudflare Workers static assets.
+- Enriched `/llms.txt` with the 4-step integer-cent calculation sequence, all 11 individual-seller rates, all 17 eBay Store rates, and 3 verified worked examples derived directly from `calculateEbayFees()`.
+- Fixed Windows CRLF trailing-newline validation in `scripts/indexnow.mjs`, deployed Worker version `d98413d8-5274-4cd8-bc1c-8ab7665edf94` to `https://payoutsnap.com` (live `verify-seo.mjs` 53/53), and submitted all 5 URLs via IndexNow (HTTP 200).
+- No calculation logic, fee numbers, URLs, `<title>`, `<h1>`, or analytics script parameters changed.
+
 ## 2026-12-07 — Workers static-assets deployment setup
 
 - Added `wrangler.jsonc` for Cloudflare Workers static assets with
