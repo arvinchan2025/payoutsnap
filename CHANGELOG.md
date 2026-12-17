@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 — Static worked examples, expanded FAQs, and JSON-LD enhancements
+
+- Added 4 build-time static worked examples on `/ebay-fee-calculator/` computed directly via `calculateEbayFees()` (low-ticket ≤ $10 tier, standard ~$50 sale, $150+ sneaker waiver, and Promoted Listings + eBay Store electronics), explicitly separating Buyer Total, eBay Fees, Sales Tax Remitted, Bank Payout, and Net Profit.
+- Added `WebSite` JSON-LD on `/`, upgraded application JSON-LD to `["WebApplication", "SoftwareApplication"]`, and expanded `/ebay-fee-calculator/` FAQs to 8 visible Q&As synced 1:1 with `FAQPage` JSON-LD (adding dedicated net-profit and no-login/privacy FAQs).
+- Added explicit `Rates last verified` and U.S. single-item scope/limitations wording to `FeeTable.astro` and synced `/llms.txt` with all 4 worked examples and limitations.
+- Deployed Worker version `5562b0a0-ab55-41b8-91da-7bedbf6e1ef2` to `https://payoutsnap.com` (live `verify-seo.mjs` 53/53) and submitted all 5 URLs via IndexNow (HTTP 200).
+- Kept all URLs, `<title>`, `<h1>`, canonicals, OG images, fee numbers, and calculator math unchanged.
+
 ## 2026-12-14 — SEO and GEO copywriting optimization
 
 - Unified `BRAND_DEFINITION` across the homepage, About page, `Organization` JSON-LD, and `/llms.txt` while preserving the 14-day launch freeze on all URLs, `<title>`, `<h1>`, canonical tags, and OG images.

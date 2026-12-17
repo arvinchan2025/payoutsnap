@@ -8,6 +8,7 @@ import {
   STORE_RATES,
   type EbayFeeRate,
 } from '../data/ebay-fees-us';
+import { RATES_CHECKED_LABEL } from '../data/site';
 import { formatCents } from '../lib/calc-ebay';
 import {
   describeFeeRule,
@@ -100,12 +101,16 @@ const womensStoreLabel = NON_STORE_RATES.womens_bags.label;
 
     <div class="table-card">
       <p class="rate-intro">
+        <strong>Rates last verified: {RATES_CHECKED_LABEL}</strong> ({RATES_EFFECTIVE_DATE}).
         Rates checked against eBay's official seller fee page on {RATES_EFFECTIVE_DATE}.
       </p>
       <p class="rate-intro">
         eBay calculates the final value fee on the total amount of the sale
         (item price + shipping charged + sales tax)—so percentage fees apply to
-        collected sales tax even though eBay remits it.
+        collected sales tax even though eBay remits it. Scope: U.S. domestic
+        single-item sales only (excludes multi-item orders, international fees,
+        and Top Rated Seller or below-standard account adjustments); verify
+        final charges in eBay Seller Hub.
       </p>
 
       <table class="rate-table" id="rate-table">

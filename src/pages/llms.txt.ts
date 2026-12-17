@@ -55,37 +55,46 @@ const storeLines = STORE_CATEGORY_KEYS.map((key) => STORE_RATES[key])
       `- ${rate.label}: ${describeFeeRule(rate.rule)} (per-order fee: ${describePerOrderFee(rate)})`,
   );
 
-const baselineExample = calculateEbayFees({
-  itemPriceCents: 10_000,
+const lowTicketExample = calculateEbayFees({
+  itemPriceCents: 800,
+  shippingChargedCents: 150,
+  salesTaxCents: 50,
+  itemCostCents: 200,
+  shippingCostCents: 125,
   category: 'most_categories',
   hasStore: false,
 });
 
-const taxShippingExample = calculateEbayFees({
-  itemPriceCents: 10_000,
+const standardSaleExample = calculateEbayFees({
+  itemPriceCents: 5_000,
+  shippingChargedCents: 800,
+  salesTaxCents: 464,
+  itemCostCents: 1_800,
+  shippingCostCents: 650,
+  category: 'most_categories',
+  hasStore: false,
+});
+
+const sneakerExample = calculateEbayFees({
+  itemPriceCents: 20_000,
+  shippingChargedCents: 1_500,
+  salesTaxCents: 1_720,
+  itemCostCents: 11_000,
+  shippingCostCents: 1_400,
+  category: 'sneakers_over_150',
+  hasStore: false,
+});
+
+const promotedStoreExample = calculateEbayFees({
+  itemPriceCents: 15_000,
   shippingChargedCents: 1_000,
-  salesTaxCents: 800,
-  category: 'most_categories',
-  hasStore: false,
-});
-
-const storePhoneNonStore = calculateEbayFees({
-  itemPriceCents: 50_000,
-  shippingChargedCents: 500,
-  salesTaxCents: 3_535,
-  category: 'most_categories',
-  hasStore: false,
-});
-const storePhoneWithStore = calculateEbayFees({
-  itemPriceCents: 50_000,
-  shippingChargedCents: 500,
-  salesTaxCents: 3_535,
+  salesTaxCents: 1_280,
+  itemCostCents: 7_000,
+  shippingCostCents: 850,
   category: 'cameras_phones_consumer_electronics',
   hasStore: true,
+  promotedPct: 5,
 });
-const storePhoneSaving = formatCents(
-  storePhoneNonStore.feeTotalCents - storePhoneWithStore.feeTotalCents,
-);
 
 const pages = [
   {
@@ -151,9 +160,16 @@ ${storeLines.join('\n')}
 
 ## Worked examples (verified in integer cents)
 
-- $100 item, most categories, $0 shipping, $0 sales tax, non-Store: Final value fee ${baselineExample.formatted.fvf} + per-order fee ${baselineExample.formatted.perOrderFee} = ${baselineExample.formatted.feeTotal} total fees; eBay payout = ${baselineExample.formatted.payout}.
-- $100 item + $10 buyer-paid shipping + $8 sales tax (${taxShippingExample.formatted.total} total), most categories, non-Store: Final value fee ${taxShippingExample.formatted.fvf} + per-order fee ${taxShippingExample.formatted.perOrderFee} = ${taxShippingExample.formatted.feeTotal} total fees; ${taxShippingExample.formatted.salesTax} sales tax remitted; eBay payout = ${taxShippingExample.formatted.payout} before seller costs.
-- $500 cell phone + $5 shipping + $35.35 sales tax (${storePhoneWithStore.formatted.total} total): Non-Store fee is ${storePhoneNonStore.formatted.feeTotal} vs. eBay Store (Cameras, phones & consumer electronics) fee of ${storePhoneWithStore.formatted.feeTotal}—a ${storePhoneSaving} single-sale saving.
+- Low-ticket ($8.00 item + $1.50 shipping + $0.50 sales tax; Most categories, non-Store; $2.00 item cost, $1.25 actual shipping): Buyer total ${lowTicketExample.formatted.total} | eBay fees ${lowTicketExample.formatted.feeTotal} (${lowTicketExample.formatted.fvf} FVF + ${lowTicketExample.formatted.perOrderFee} per-order) | Sales tax remitted ${lowTicketExample.formatted.salesTax} | Bank payout ${lowTicketExample.formatted.payout} | Net profit ${lowTicketExample.formatted.netProfit}.
+- Standard sale ($50.00 item + $8.00 shipping + $4.64 sales tax; Most categories, non-Store; $18.00 item cost, $6.50 actual shipping): Buyer total ${standardSaleExample.formatted.total} | eBay fees ${standardSaleExample.formatted.feeTotal} (${standardSaleExample.formatted.fvf} FVF + ${standardSaleExample.formatted.perOrderFee} per-order) | Sales tax remitted ${standardSaleExample.formatted.salesTax} | Bank payout ${standardSaleExample.formatted.payout} | Net profit ${standardSaleExample.formatted.netProfit}.
+- High-ticket sneakers ($200.00 item + $15.00 shipping + $17.20 sales tax; Sneakers over $150, non-Store; $110.00 item cost, $14.00 actual shipping): Buyer total ${sneakerExample.formatted.total} | eBay fees ${sneakerExample.formatted.feeTotal} (${sneakerExample.formatted.fvf} FVF + $0.00 per-order waived) | Sales tax remitted ${sneakerExample.formatted.salesTax} | Bank payout ${sneakerExample.formatted.payout} | Net profit ${sneakerExample.formatted.netProfit}.
+- Promoted Listings + eBay Store ($150.00 electronics + $10.00 shipping + $12.80 sales tax; Cameras, phones & electronics Store rate + 5% ad rate; $70.00 item cost, $8.50 actual shipping): Buyer total ${promotedStoreExample.formatted.total} | eBay fees ${promotedStoreExample.formatted.feeTotal} (${promotedStoreExample.formatted.fvf} FVF + ${promotedStoreExample.formatted.perOrderFee} per-order + ${promotedStoreExample.formatted.adFee} ads) | Sales tax remitted ${promotedStoreExample.formatted.salesTax} | Bank payout ${promotedStoreExample.formatted.payout} | Net profit ${promotedStoreExample.formatted.netProfit}.
+
+## Scope and limitations
+
+- Covers U.S. domestic single-item eBay sales using published individual-seller and eBay Store fee tables.
+- Does not model multi-item orders, combined shipping, international fees, Top Rated Seller discounts, below-standard seller surcharges, or income/VAT taxes.
+- Informational estimates only; confirm final charges in eBay Seller Hub or on your eBay invoice.
 
 ## Pages
 
@@ -171,7 +187,7 @@ ${pages
 
 ## Rate data and official sources
 
-- Rates checked: ${RATES_EFFECTIVE_DATE} (${RATES_CHECKED_LABEL})
+- Rates last verified: ${RATES_EFFECTIVE_DATE} (${RATES_CHECKED_LABEL})
 - eBay Seller Center: ${EBAY_FEE_SOURCES.sellerCenter}
 - eBay Help Center: ${EBAY_FEE_SOURCES.helpCenter}
 

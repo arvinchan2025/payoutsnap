@@ -22,7 +22,7 @@ import { formatCents } from '../lib/calc-ebay';
 const title =
   'PayoutSnap — Fee Calculators for eBay Sellers & More';
 const description =
-  'Free fee calculators for online sellers. Start with the 2026 U.S. eBay fee calculator for final value fees, Store rates, sales tax, payout, and profit.';
+  'Free, no-login fee calculators for online sellers. Start with the 2026 U.S. eBay calculator separating buyer total, remitted sales tax, bank payout, and profit.';
 
 const standardRule = NON_STORE_RATES.most_categories.rule;
 if (standardRule.kind !== 'tiered' || !standardRule.tiers[0]) {
@@ -33,6 +33,21 @@ const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
 const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
 const nonStoreCount = NON_STORE_CATEGORY_KEYS.length;
 const storeCount = STORE_CATEGORY_KEYS.length;
+
+const webSiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: SITE_URL,
+  description,
+  inLanguage: 'en-US',
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  },
+};
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -52,12 +67,12 @@ const organizationSchema = {
 
 const webApplicationSchema = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
+  '@type': ['WebApplication', 'SoftwareApplication'],
   name: 'PayoutSnap Fee Calculators',
   url: SITE_URL,
   description,
   applicationCategory: 'FinanceApplication',
-  operatingSystem: 'Any',
+  operatingSystem: 'Web browser',
   browserRequirements: 'Requires JavaScript',
   isAccessibleForFree: true,
   offers: {
@@ -79,7 +94,7 @@ const webApplicationSchema = {
   description={description}
   path={PATHS.home}
   ogImage={OG_IMAGES[PATHS.home]}
-  jsonLd={[organizationSchema, webApplicationSchema]}
+  jsonLd={[webSiteSchema, organizationSchema, webApplicationSchema]}
 >
   <div class="hub-hero">
     <div class="shell">

@@ -1246,6 +1246,31 @@ button {
   line-height: 1.45;
 }
 
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.example-card-title {
+  margin-top: 6px;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.example-card-inputs {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .examples-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- FAQ ---------- */
 
 .faq-list {
