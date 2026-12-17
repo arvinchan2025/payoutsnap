@@ -11,6 +11,9 @@ const ORIGIN = 'https://payoutsnap.com';
 const ALLOWED_PATHS = new Set([
   '/',
   '/ebay-fee-calculator/',
+  '/ebay-sales-tax-fees/',
+  '/ebay-promoted-listings-calculator/',
+  '/ebay-fee-rates-by-category/',
   '/about/',
   '/privacy/',
   '/terms/',

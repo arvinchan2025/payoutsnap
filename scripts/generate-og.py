@@ -313,8 +313,65 @@ def main():
         "Free to use · No login required",
     )
 
+    build(
+        "ebay-sales-tax-fees.png",
+        "eBay sales tax guide · 2026",
+        ["eBay Sales", "Tax Fees"],
+        "Does eBay charge final value fees on sales tax?",
+        (
+            "Short answer",
+            "Yes",
+            [
+                ("Fee base", "Includes tax", False),
+                ("Remitted tax", "Excluded", False),
+                ("Bank payout", "Lower", False),
+                ("0% vs 8% math", "Compared", True),
+            ],
+            "Calculated from verified 2026 U.S. rates.",
+        ),
+        "eBay sales tax fee guide · PayoutSnap",
+    )
+
+    build(
+        "ebay-promoted-listings-calculator.png",
+        "Promoted Listings · 2026",
+        ["Promoted", "Ad Fee Impact"],
+        "Compare 0%, 2%, 5%, and 10% eBay ad rates side by side.",
+        (
+            "Ad rates",
+            "0–10%",
+            [
+                ("Base total", "With tax", False),
+                ("2% ad rate", "Computed", False),
+                ("5% ad rate", "Computed", False),
+                ("10% ad rate", "Compared", True),
+            ],
+            "Standard cost-per-sale ad fee math.",
+        ),
+        "Promoted Listings guide · PayoutSnap",
+    )
+
+    build(
+        "ebay-fee-rates-by-category.png",
+        "Verified 2026 U.S. schedule",
+        ["eBay Fee", "Rate Tables"],
+        "11 individual-seller and 17 eBay Store category rates.",
+        (
+            "Categories",
+            "28 total",
+            [
+                ("Individual", "11 rules", False),
+                ("eBay Store", "17 rules", False),
+                ("Tiered & cliff", "Explained", False),
+                ("Per-order fee", "$0.30/$0.40", True),
+            ],
+            "Checked against official eBay fee pages.",
+        ),
+        "2026 U.S. eBay fee schedule · PayoutSnap",
+    )
+
     icon()
-    print("Wrote og/home.png, og/about.png, og/privacy.png, og/terms.png, brand icon.")
+    print("Wrote all OG share cards and brand icon.")
 
 
 if __name__ == "__main__":

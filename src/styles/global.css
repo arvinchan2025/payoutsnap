@@ -1429,6 +1429,22 @@ button {
   line-height: 1.4;
 }
 
+.guides-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.table-card + .table-card {
+  margin-top: 24px;
+}
+
+@media (max-width: 760px) {
+  .guides-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---------- Page header (inner pages) ---------- */
 
 .breadcrumbs {

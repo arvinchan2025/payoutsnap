@@ -37,6 +37,9 @@ export const FEEDBACK_EMAIL = 'feedback@payoutsnap.com';
 export const PATHS = {
   home: '/',
   ebayFeeCalculator: '/ebay-fee-calculator/',
+  ebaySalesTaxFees: '/ebay-sales-tax-fees/',
+  ebayPromotedListings: '/ebay-promoted-listings-calculator/',
+  ebayFeeRatesByCategory: '/ebay-fee-rates-by-category/',
   about: '/about/',
   privacy: '/privacy/',
   terms: '/terms/',
@@ -55,6 +58,18 @@ export const OG_IMAGES: Record<string, OgImage> = {
   [PATHS.ebayFeeCalculator]: {
     path: '/og/ebay-fee-calculator.png',
     alt: 'PayoutSnap eBay fee calculator page share card for U.S. sellers.',
+  },
+  [PATHS.ebaySalesTaxFees]: {
+    path: '/og/ebay-sales-tax-fees.png',
+    alt: 'PayoutSnap guide explaining how eBay charges final value fees on sales tax.',
+  },
+  [PATHS.ebayPromotedListings]: {
+    path: '/og/ebay-promoted-listings-calculator.png',
+    alt: 'PayoutSnap guide comparing eBay Promoted Listings fee impact at 0%, 2%, 5%, and 10%.',
+  },
+  [PATHS.ebayFeeRatesByCategory]: {
+    path: '/og/ebay-fee-rates-by-category.png',
+    alt: 'PayoutSnap 2026 U.S. eBay fee rates by individual and Store category.',
   },
   [PATHS.about]: {
     path: '/og/about.png',

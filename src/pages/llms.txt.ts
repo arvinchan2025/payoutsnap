@@ -110,6 +110,24 @@ const pages = [
       `Interactive U.S. eBay fee and profit calculator covering ${nonStoreCount} individual-seller and ${storeCount} Store categories, shipping and sales tax handling, promoted listings, worked examples, full rate table, and FAQs.`,
   },
   {
+    path: PATHS.ebaySalesTaxFees,
+    label: 'Does eBay Charge Fees on Sales Tax?',
+    description:
+      'Explains how eBay includes collected sales tax in the final value fee base while excluding remitted tax from bank payout, with a 0% vs. 8% comparison and 3 FAQs.',
+  },
+  {
+    path: PATHS.ebayPromotedListings,
+    label: 'eBay Promoted Listings Fee Impact',
+    description:
+      'Static build-time comparison table of 0%, 2%, 5%, and 10% standard Promoted Listings ad rates showing total fees, bank payout, net profit, and effective fee percentage.',
+  },
+  {
+    path: PATHS.ebayFeeRatesByCategory,
+    label: '2026 U.S. eBay Fee Rates by Category',
+    description:
+      `Complete verified reference tables across all ${nonStoreCount} individual-seller and ${storeCount} eBay Store categories, explaining tiered vs. whole-amount thresholds and scope limits.`,
+  },
+  {
     path: PATHS.about,
     label: 'About PayoutSnap',
     description:

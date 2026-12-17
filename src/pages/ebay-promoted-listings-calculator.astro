@@ -1,0 +1,271 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  EBAY_FEE_SOURCES,
+  NON_STORE_RATES,
+  RATES_EFFECTIVE_DATE,
+  STANDARD_PER_ORDER_FEE,
+} from '../data/ebay-fees-us';
+import {
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_ISO,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+import { calculateEbayFees, formatCents } from '../lib/calc-ebay';
+import { formatRateThreshold } from '../lib/describe-rate';
+
+const title = 'eBay Promoted Listings Fee Impact (2026 Guide) | PayoutSnap';
+const description =
+  'Compare 0%, 2%, 5%, and 10% eBay Promoted Listings ad rates on a 2026 U.S. sale: total fees, bank payout, net profit, and effective fee percentage.';
+
+const standardRule = NON_STORE_RATES.most_categories.rule;
+if (
+  standardRule.kind !== 'tiered' ||
+  !standardRule.tiers[0] ||
+  standardRule.tiers[0].upToCents === null
+) {
+  throw new Error('Standard eBay rate must have a first tier.');
+}
+const standardFirstRate = standardRule.tiers[0].ratePct;
+const standardThreshold = formatRateThreshold(standardRule.tiers[0].upToCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+
+const adRates = [0, 2, 5, 10] as const;
+
+const baseOrder = {
+  itemPriceCents: 10_000,
+  shippingChargedCents: 1_000,
+  salesTaxCents: 800,
+  itemCostCents: 4_000,
+  shippingCostCents: 800,
+  category: 'most_categories' as const,
+  hasStore: false,
+};
+
+const scenarios = adRates.map((adRate) => ({
+  adRate,
+  result: calculateEbayFees({
+    ...baseOrder,
+    promotedPct: adRate,
+  }),
+}));
+
+const zeroAd = scenarios[0].result;
+const tenAd = scenarios[scenarios.length - 1].result;
+const tenPctDrop = formatCents(zeroAd.netProfitCents - tenAd.netProfitCents);
+const sellerCostsFormatted = formatCents(
+  baseOrder.itemCostCents + baseOrder.shippingCostCents,
+);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'eBay Promoted Listings Fee Impact',
+  description,
+  url: absoluteUrl(PATHS.ebayPromotedListings),
+  dateModified: RATES_CHECKED_ISO,
+  inLanguage: 'en-US',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': absoluteUrl(PATHS.ebayPromotedListings),
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  },
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.ebayPromotedListings}
+  ogImage={OG_IMAGES[PATHS.ebayPromotedListings]}
+  jsonLd={[articleSchema]}
+  breadcrumbs={[
+    { name: 'eBay Fee Calculator', path: PATHS.ebayFeeCalculator },
+    { name: 'Promoted Listings Fee Impact', path: PATHS.ebayPromotedListings },
+  ]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">Promoted Listings · 2026 fee math</p>
+      <h1>eBay Promoted Listings Fee Impact</h1>
+      <p class="lede">
+        Standard eBay Promoted Listings ad fees are calculated as your ad rate
+        percentage multiplied by the <strong>total amount of the sale</strong>
+        —item price plus buyer-paid shipping plus collected sales tax—and
+        deducted on top of the final value fee and per-order fee.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+          Test your ad rate in the calculator
+        </a>
+        <a class="button button-ghost" href={PATHS.ebaySalesTaxFees}>
+          See how sales tax affects fees
+        </a>
+      </div>
+      <p class="updated">
+        Rates last verified: <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time> ({RATES_EFFECTIVE_DATE})
+      </p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="ad-table-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">0%, 2%, 5%, and 10% comparison</p>
+          <h2 id="ad-table-title">How ad rates change fees, payout, and net profit</h2>
+        </div>
+        <p>
+          Every row below is computed at build time via{' '}
+          <code>calculateEbayFees()</code> on the same U.S. sale: $100.00 item +
+          $10.00 shipping charged + $8.00 sales tax ({zeroAd.formatted.total}{' '}
+          Buyer Total), most categories ({standardFirstRate}% up to{' '}
+          {standardThreshold} + {perOrderHigh} per-order), non-Store, $40.00 item
+          cost, and $8.00 actual shipping label ({sellerCostsFormatted} seller
+          costs).
+        </p>
+      </div>
+
+      <div class="table-card">
+        <p class="rate-intro">
+          Moving from 0% ads to a 10% Promoted Listings rate adds{' '}
+          <strong>{tenAd.formatted.adFee}</strong> in ad fees—cutting both bank
+          payout and net profit by <strong>{tenPctDrop}</strong> on a single{' '}
+          {zeroAd.formatted.total} order.
+        </p>
+
+        <table class="rate-table">
+          <caption class="visually-hidden">
+            Comparison of eBay Promoted Listings fee impact at 0%, 2%, 5%, and 10% ad rates
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Ad rate</th>
+              <th scope="col">Promoted ad fee</th>
+              <th scope="col">Total eBay fees (FVF + per-order + ads)</th>
+              <th scope="col">Bank payout (excl. tax)</th>
+              <th scope="col">Net profit</th>
+              <th scope="col">Effective fee %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              scenarios.map(({ adRate, result }) => (
+                <tr>
+                  <td class="category" data-label="Ad rate">
+                    {adRate}%{adRate === 0 ? ' (organic)' : ''}
+                  </td>
+                  <td class="fee" data-label="Promoted ad fee">
+                    {result.formatted.adFee}
+                  </td>
+                  <td class="fee" data-label="Total eBay fees">
+                    {result.formatted.feeTotal} ({result.formatted.fvf} + {result.formatted.perOrderFee} + {result.formatted.adFee})
+                  </td>
+                  <td class="fee" data-label="Bank payout">
+                    {result.formatted.payout}
+                  </td>
+                  <td class="fee" data-label="Net profit">
+                    {result.formatted.netProfit}
+                  </td>
+                  <td class="fee" data-label="Effective fee %">
+                    {result.formatted.feeRate}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="table-source" colspan="6">
+                Rates last verified: {RATES_CHECKED_LABEL} ({RATES_EFFECTIVE_DATE}). Official sources:{' '}
+                <a href={EBAY_FEE_SOURCES.sellerCenter} rel="noopener" target="_blank">
+                  eBay Seller Center
+                </a>
+                {' · '}
+                <a href={EBAY_FEE_SOURCES.helpCenter} rel="noopener" target="_blank">
+                  eBay Help Center
+                </a>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ad-scope-title">
+    <div class="shell">
+      <div class="prose">
+        <h2 id="ad-scope-title">Promoted Listings calculation scope &amp; limits</h2>
+        <p>
+          PayoutSnap models eBay&rsquo;s <strong>standard percentage ad rate</strong>{' '}
+          (cost-per-sale), where eBay multiplies your chosen ad rate by the
+          full buyer total (item price + shipping charged + collected sales tax).
+          Effective fee percentage is shown as total eBay fees divided by the
+          buyer total, while bank payout excludes remitted sales tax.
+        </p>
+        <ul>
+          <li>
+            <strong>What is included:</strong> Standard Promoted Listings
+            percentage fees combined with your category final value fee and
+            per-order fee on U.S. domestic single-item sales.
+          </li>
+          <li>
+            <strong>What is excluded:</strong> Pay-per-click Promoted Listings
+            Priority budgets, off-site ad campaigns, multi-item orders,
+            international transaction fees, and Top Rated Seller or
+            below-standard account adjustments.
+          </li>
+          <li>
+            <strong>Verify your invoice:</strong> Promotional attributions and
+            halo sales depend on eBay&rsquo;s ad attribution window—always
+            confirm final charges in eBay Seller Hub.
+          </li>
+        </ul>
+
+        <div class="callout">
+          <p>
+            Want to test your own item price and margin?{' '}
+            <a href={PATHS.ebayFeeCalculator}>
+              Open the free eBay Fee Calculator
+            </a>{' '}
+            with no login, or check{' '}
+            <a href={PATHS.ebayFeeRatesByCategory}>
+              2026 eBay fee rates by category
+            </a>{' '}
+            and <a href={PATHS.about}>how PayoutSnap verifies rates</a>.
+          </p>
+        </div>
+      </div>
+
+      <div class="link-cards">
+        <a class="link-card" href={PATHS.ebayFeeCalculator}>
+          <strong>Interactive eBay Fee Calculator</strong>
+          <span>Test any Promoted Listings % with your real item and shipping costs</span>
+        </a>
+        <a class="link-card" href={PATHS.ebaySalesTaxFees}>
+          <strong>Does eBay charge fees on sales tax?</strong>
+          <span>Compare 0% vs. 8% sales tax on fees and bank payout</span>
+        </a>
+        <a class="link-card" href={PATHS.ebayFeeRatesByCategory}>
+          <strong>2026 U.S. eBay rates by category</strong>
+          <span>11 individual-seller and 17 Store category fee schedules</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

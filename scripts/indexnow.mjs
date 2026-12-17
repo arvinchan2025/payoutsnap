@@ -6,6 +6,9 @@ const BASE_URL = `https://${HOST}`;
 const URL_LIST = [
   `${BASE_URL}/`,
   `${BASE_URL}/ebay-fee-calculator/`,
+  `${BASE_URL}/ebay-sales-tax-fees/`,
+  `${BASE_URL}/ebay-promoted-listings-calculator/`,
+  `${BASE_URL}/ebay-fee-rates-by-category/`,
   `${BASE_URL}/about/`,
   `${BASE_URL}/privacy/`,
   `${BASE_URL}/terms/`,
@@ -34,8 +37,8 @@ if (keyFile !== key && keyFile !== `${key}\n` && keyFile !== `${key}\r\n`) {
   );
 }
 
-if (URL_LIST.length !== 5) {
-  throw new Error(`Expected exactly 5 URLs, found ${URL_LIST.length}`);
+if (URL_LIST.length !== 8) {
+  throw new Error(`Expected exactly 8 URLs, found ${URL_LIST.length}`);
 }
 for (const url of URL_LIST) {
   const parsed = new URL(url);

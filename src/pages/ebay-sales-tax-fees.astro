@@ -1,0 +1,370 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  EBAY_FEE_SOURCES,
+  NON_STORE_RATES,
+  RATES_EFFECTIVE_DATE,
+  STANDARD_PER_ORDER_FEE,
+} from '../data/ebay-fees-us';
+import {
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_ISO,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+import { calculateEbayFees, formatCents } from '../lib/calc-ebay';
+import { formatRateThreshold } from '../lib/describe-rate';
+
+const title = 'Does eBay Charge Fees on Sales Tax? 2026 Guide | PayoutSnap';
+const description =
+  'Yes—eBay charges final value fees on item price, shipping, and sales tax, then remits the tax. Compare 0% vs. 8% sales tax on payout and net profit.';
+
+const standardRule = NON_STORE_RATES.most_categories.rule;
+if (
+  standardRule.kind !== 'tiered' ||
+  !standardRule.tiers[0] ||
+  !standardRule.tiers[1] ||
+  standardRule.tiers[0].upToCents === null
+) {
+  throw new Error('Standard eBay rate must have two tiers.');
+}
+const standardFirstRate = standardRule.tiers[0].ratePct;
+const standardSecondRate = standardRule.tiers[1].ratePct;
+const standardThreshold = formatRateThreshold(standardRule.tiers[0].upToCents);
+const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+const perOrderThreshold = formatRateThreshold(
+  STANDARD_PER_ORDER_FEE.atOrBelowCents,
+);
+
+const sharedOrder = {
+  itemPriceCents: 10_000,
+  shippingChargedCents: 1_000,
+  itemCostCents: 4_000,
+  shippingCostCents: 800,
+  category: 'most_categories' as const,
+  hasStore: false,
+};
+
+const noTax = calculateEbayFees({
+  ...sharedOrder,
+  salesTaxCents: 0,
+});
+
+const withTax = calculateEbayFees({
+  ...sharedOrder,
+  salesTaxCents: 880,
+});
+
+const extraFvf = formatCents(withTax.fvfCents - noTax.fvfCents);
+const profitDrop = formatCents(noTax.netProfitCents - withTax.netProfitCents);
+const sellerCostsFormatted = formatCents(
+  sharedOrder.itemCostCents + sharedOrder.shippingCostCents,
+);
+
+const comparisons = [
+  {
+    kicker: 'Scenario A · 0% sales tax',
+    title: '$100 item + $10 shipping + $0.00 sales tax',
+    result: noTax,
+    note: `Fee base is ${noTax.formatted.total}. No sales tax is added or remitted.`,
+  },
+  {
+    kicker: 'Scenario B · 8% sales tax ($8.80)',
+    title: '$100 item + $10 shipping + $8.80 sales tax',
+    result: withTax,
+    note: `8% sales tax raises the fee base to ${withTax.formatted.total}, adding ${extraFvf} to eBay fees while the ${withTax.formatted.salesTax} tax is remitted to the state.`,
+  },
+];
+
+const faqs = [
+  {
+    q: 'Does eBay charge final value fees on sales tax in 2026?',
+    a: `Yes. For U.S. sales, eBay calculates final value fees on the total amount of the sale—item price plus buyer-paid shipping plus sales tax. On a $100 item with $10 shipping in most categories (${standardFirstRate}% up to ${standardThreshold}), adding 8% sales tax (${withTax.formatted.salesTax}) adds ${extraFvf} in final value fees, lowering net profit from ${noTax.formatted.netProfit} to ${withTax.formatted.netProfit}.`,
+  },
+  {
+    q: 'Do sellers keep the sales tax eBay collects from buyers?',
+    a: 'No. eBay collects and remits marketplace sales tax directly to the buyer’s state tax authority. Because that tax never reaches your bank account, PayoutSnap includes sales tax in eBay’s fee base and then subtracts the remitted tax before showing your bank payout and net profit.',
+  },
+  {
+    q: 'Should I enter a sales tax percentage or dollar amount in PayoutSnap?',
+    a: 'Enter the exact dollar amount of sales tax eBay collected on the order, not a percentage rate. State, county, and city rates vary by buyer ZIP code and shipping taxability rules. Leaving sales tax at $0 models a tax-exempt sale or lets you compare a baseline without tax.',
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Does eBay Charge Fees on Sales Tax?',
+  description,
+  url: absoluteUrl(PATHS.ebaySalesTaxFees),
+  dateModified: RATES_CHECKED_ISO,
+  inLanguage: 'en-US',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': absoluteUrl(PATHS.ebaySalesTaxFees),
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.a,
+    },
+  })),
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.ebaySalesTaxFees}
+  ogImage={OG_IMAGES[PATHS.ebaySalesTaxFees]}
+  jsonLd={[articleSchema, faqSchema]}
+  breadcrumbs={[
+    { name: 'eBay Fee Calculator', path: PATHS.ebayFeeCalculator },
+    { name: 'eBay Sales Tax Fees', path: PATHS.ebaySalesTaxFees },
+  ]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">eBay sales tax guide · 2026 U.S. rules</p>
+      <h1>Does eBay Charge Fees on Sales Tax?</h1>
+      <p class="lede">
+        <strong>Yes.</strong> eBay calculates final value fees on the full
+        buyer total—item price plus shipping charged plus sales tax—and then
+        remits the sales tax to the state. Your bank payout excludes the
+        remitted tax, while the percentage fee on that tax reduces your net
+        profit.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+          Open the eBay Fee Calculator
+        </a>
+        <a class="button button-ghost" href={PATHS.ebayFeeRatesByCategory}>
+          View all 2026 category rates
+        </a>
+      </div>
+      <p class="updated">
+        Rates last verified: <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time> ({RATES_EFFECTIVE_DATE})
+      </p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="comparison-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">0% vs. 8% sales tax</p>
+          <h2 id="comparison-title">How sales tax changes your eBay fees and profit</h2>
+        </div>
+        <p>
+          Both scenarios below are computed at build time from the exact same
+          sale: a $100.00 item with $10.00 buyer-paid shipping ($110.00 pre-tax)
+          in most categories ({standardFirstRate}% up to {standardThreshold},{' '}
+          {standardSecondRate}% above) with {perOrderHigh} per-order fee, $40.00
+          item cost, and $8.00 actual shipping label cost.
+        </p>
+      </div>
+
+      <div class="examples-grid">
+        {
+          comparisons.map((item) => (
+            <article class="tax-example" aria-label={item.title}>
+              <p class="tax-example-label">{item.kicker}</p>
+              <h3 class="example-card-title">{item.title}</h3>
+              <p class="example-card-inputs">
+                Most categories · Non-Store · Item cost $40.00 · Actual shipping $8.00
+              </p>
+              <div class="equation">
+                <div>
+                  <span>Buyer total (fee base)</span>
+                  <span>{item.result.formatted.total}</span>
+                </div>
+                <div>
+                  <span>Final value fee ({standardFirstRate}%)</span>
+                  <span>−{item.result.formatted.fvf}</span>
+                </div>
+                <div>
+                  <span>Per-order fee</span>
+                  <span>−{item.result.formatted.perOrderFee}</span>
+                </div>
+                <div>
+                  <span>Total eBay fees</span>
+                  <span>−{item.result.formatted.feeTotal}</span>
+                </div>
+                <div>
+                  <span>Sales tax remitted (excluded from payout)</span>
+                  <span>−{item.result.formatted.salesTax}</span>
+                </div>
+                <div class="equation-total">
+                  <span>Bank payout</span>
+                  <span>{item.result.formatted.payout}</span>
+                </div>
+                <div>
+                  <span>Seller costs (item + shipping label)</span>
+                  <span>−{sellerCostsFormatted}</span>
+                </div>
+                <div class="equation-total">
+                  <span>Net profit</span>
+                  <span>{item.result.formatted.netProfit}</span>
+                </div>
+              </div>
+              <p class="tax-example-note">{item.note}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="diff-table-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Side-by-side breakdown</p>
+          <h2 id="diff-table-title">Exact dollar impact on payout and profit</h2>
+        </div>
+        <p>
+          Because eBay charges {standardFirstRate}% on the {withTax.formatted.salesTax} in
+          collected tax, total eBay fees increase by <strong>{extraFvf}</strong>,
+          reducing both your bank payout and your net profit by{' '}
+          <strong>{profitDrop}</strong>.
+        </p>
+      </div>
+
+      <div class="table-card">
+        <table class="rate-table">
+          <caption class="visually-hidden">
+            Comparison of eBay fees, bank payout, and net profit with 0% vs. 8% sales tax
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Line item</th>
+              <th scope="col">0% sales tax</th>
+              <th scope="col">8% sales tax ({withTax.formatted.salesTax})</th>
+              <th scope="col">Impact of sales tax</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="category" data-label="Line item">Buyer total (fee base)</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.total}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.total}</td>
+              <td data-label="Impact">+{withTax.formatted.salesTax} collected &amp; remitted</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Final value fee ({standardFirstRate}%)</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.fvf}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.fvf}</td>
+              <td data-label="Impact">+{extraFvf} extra fee charged on tax</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Per-order fee ({perOrderLow} ≤ {perOrderThreshold} / {perOrderHigh} above)</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.perOrderFee}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.perOrderFee}</td>
+              <td data-label="Impact">$0.00 change</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Total eBay fees</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.feeTotal}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.feeTotal}</td>
+              <td data-label="Impact">+{extraFvf} total fees</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Sales tax remitted</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.salesTax}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.salesTax}</td>
+              <td data-label="Impact">Excluded from seller bank payout</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Bank payout (excl. tax)</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.payout}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.payout}</td>
+              <td data-label="Impact">−{profitDrop} lower bank deposit</td>
+            </tr>
+            <tr>
+              <td class="category" data-label="Line item">Net profit (after {sellerCostsFormatted} costs)</td>
+              <td class="fee" data-label="0% sales tax">{noTax.formatted.netProfit}</td>
+              <td class="fee" data-label="8% sales tax">{withTax.formatted.netProfit}</td>
+              <td data-label="Impact">−{profitDrop} lower profit</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="table-source" colspan="4">
+                Scope: U.S. domestic single-item sales only; confirm final charges in eBay Seller Hub. Official sources:{' '}
+                <a href={EBAY_FEE_SOURCES.sellerCenter} rel="noopener" target="_blank">
+                  eBay Seller Center
+                </a>
+                {' · '}
+                <a href={EBAY_FEE_SOURCES.helpCenter} rel="noopener" target="_blank">
+                  eBay Help Center
+                </a>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tax-faq-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">FAQ</p>
+          <h2 id="tax-faq-title">eBay sales tax fee questions</h2>
+        </div>
+        <p>
+          Answers on how PayoutSnap separates buyer total, remitted sales tax,
+          bank payout, and net profit without requiring a login.
+        </p>
+      </div>
+      <div class="faq-list">
+        {
+          faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>{faq.q}</summary>
+              <p class="faq-answer">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      <div class="link-cards">
+        <a class="link-card" href={PATHS.ebayFeeCalculator}>
+          <strong>Calculate your exact eBay payout</strong>
+          <span>Run your own item price, shipping, and sales tax in browser</span>
+        </a>
+        <a class="link-card" href={PATHS.ebayPromotedListings}>
+          <strong>eBay Promoted Listings fee impact</strong>
+          <span>See how 0%, 2%, 5%, and 10% ad rates also apply to sales tax</span>
+        </a>
+        <a class="link-card" href={PATHS.ebayFeeRatesByCategory}>
+          <strong>2026 eBay fee rates by category</strong>
+          <span>11 individual and 17 eBay Store category tables</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

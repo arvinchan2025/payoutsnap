@@ -1,0 +1,368 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  EBAY_FEE_SOURCES,
+  INSERTION_FEE,
+  NON_STORE_CATEGORY_KEYS,
+  NON_STORE_RATES,
+  RATES_EFFECTIVE_DATE,
+  STANDARD_PER_ORDER_FEE,
+  STORE_CATEGORY_KEYS,
+  STORE_RATES,
+  type EbayFeeRate,
+} from '../data/ebay-fees-us';
+import {
+  OG_IMAGES,
+  PATHS,
+  RATES_CHECKED_ISO,
+  RATES_CHECKED_LABEL,
+  SITE_NAME,
+  SITE_URL,
+  absoluteUrl,
+} from '../data/site';
+import { formatCents } from '../lib/calc-ebay';
+import {
+  describeFeeRule,
+  formatRateThreshold,
+} from '../lib/describe-rate';
+
+const title = '2026 U.S. eBay Fee Rates by Category & Store | PayoutSnap';
+const description =
+  'Verified 2026 U.S. eBay seller fee rates across 11 individual and 17 Store categories: tiered vs. whole-amount thresholds, per-order fees, and limits.';
+
+const nonStoreRates = NON_STORE_CATEGORY_KEYS.map(
+  (key) => NON_STORE_RATES[key],
+);
+const storeRates = STORE_CATEGORY_KEYS.map((key) => STORE_RATES[key]).filter(
+  (rate): rate is EbayFeeRate => Boolean(rate),
+);
+
+const standardRule = NON_STORE_RATES.most_categories.rule;
+const sneakerRule = NON_STORE_RATES.sneakers_over_150.rule;
+const bullionRule = NON_STORE_RATES.bullion.rule;
+const jewelryRule = NON_STORE_RATES.jewelry_watches.rule;
+const bagsRule = NON_STORE_RATES.womens_bags.rule;
+
+if (
+  standardRule.kind !== 'tiered' ||
+  !standardRule.tiers[0] ||
+  !standardRule.tiers[1] ||
+  standardRule.tiers[0].upToCents === null ||
+  sneakerRule.kind !== 'sneakers' ||
+  bullionRule.kind !== 'whole' ||
+  jewelryRule.kind !== 'whole' ||
+  bagsRule.kind !== 'whole'
+) {
+  throw new Error('Expected verified eBay category fee rules.');
+}
+
+const standardFirstRate = standardRule.tiers[0].ratePct;
+const standardSecondRate = standardRule.tiers[1].ratePct;
+const standardThreshold = formatRateThreshold(standardRule.tiers[0].upToCents);
+const sneakerThreshold = formatRateThreshold(sneakerRule.thresholdCents);
+
+const perOrderLow = formatCents(STANDARD_PER_ORDER_FEE.lowCents);
+const perOrderHigh = formatCents(STANDARD_PER_ORDER_FEE.highCents);
+const perOrderThreshold = formatCents(STANDARD_PER_ORDER_FEE.atOrBelowCents);
+const standardPerOrderText = `${perOrderLow} (≤ ${perOrderThreshold}) or ${perOrderHigh} (> ${perOrderThreshold})`;
+
+function perOrderSummary(rate: EbayFeeRate): string {
+  if (rate.perOrderFee === 'sneakers' && rate.rule.kind === 'sneakers') {
+    return `Waived at ${formatRateThreshold(rate.rule.thresholdCents)}+; ${standardPerOrderText} below`;
+  }
+  if (rate.perOrderFee === 'none') return 'None';
+  return standardPerOrderText;
+}
+
+function ruleSummary(rate: EbayFeeRate): string {
+  switch (rate.rule.kind) {
+    case 'tiered':
+      return 'Progressive tiered: each portion of the sale is charged at its tier rate.';
+    case 'whole':
+      return `Whole-amount threshold at ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}: ${rate.rule.atOrBelowRatePct}% at or below; ${
+        rate.rule.aboveRatePct
+      }% on the entire sale if over.`;
+    case 'sneakers':
+      return `Threshold at ${formatRateThreshold(
+        rate.rule.thresholdCents,
+      )}: ${rate.rule.atOrAboveRatePct}% at or above (no per-order fee); ${
+        rate.rule.belowThresholdRatePct
+      }% below.`;
+    case 'flat':
+      return `Flat ${rate.rule.ratePct}% on the total amount of the sale.`;
+  }
+}
+
+const sourceUrls = [...new Set(nonStoreRates.map((rate) => rate.sourceUrl))];
+const sourceLabels: Record<string, string> = {
+  [EBAY_FEE_SOURCES.sellerCenter]: 'eBay Seller Center — seller fees',
+  [EBAY_FEE_SOURCES.helpCenter]: 'eBay Help Center — selling fees',
+};
+
+const storeHighlights = (
+  [
+    'computers',
+    'video_game_consoles',
+    'cameras_phones_consumer_electronics',
+    'most_categories',
+    'sneakers_over_150',
+  ] as const
+)
+  .map((key) => STORE_RATES[key])
+  .filter((rate): rate is EbayFeeRate => Boolean(rate))
+  .map((rate) => `${rate.label} (${describeFeeRule(rate.rule)})`);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: '2026 U.S. eBay Fee Rates by Category',
+  description,
+  url: absoluteUrl(PATHS.ebayFeeRatesByCategory),
+  dateModified: RATES_CHECKED_ISO,
+  inLanguage: 'en-US',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': absoluteUrl(PATHS.ebayFeeRatesByCategory),
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl('/brand/payoutsnap-icon.png'),
+  },
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={PATHS.ebayFeeRatesByCategory}
+  ogImage={OG_IMAGES[PATHS.ebayFeeRatesByCategory]}
+  jsonLd={[articleSchema]}
+  breadcrumbs={[
+    { name: 'eBay Fee Calculator', path: PATHS.ebayFeeCalculator },
+    { name: 'eBay Fee Rates by Category', path: PATHS.ebayFeeRatesByCategory },
+  ]}
+>
+  <div class="page-hero">
+    <div class="shell">
+      <p class="eyebrow">Verified 2026 U.S. schedule</p>
+      <h1>2026 U.S. eBay Fee Rates by Category</h1>
+      <p class="lede">
+        Verified U.S. eBay final value fees across all {nonStoreRates.length}{' '}
+        individual-seller categories and {storeRates.length} eBay Store
+        categories. Most non-Store categories charge {standardFirstRate}% up to{' '}
+        {standardThreshold} ({standardSecondRate}% above) plus{' '}
+        {standardPerOrderText} per order, while qualifying sneakers at{' '}
+        {sneakerThreshold}+ waive the per-order fee.
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={PATHS.ebayFeeCalculator}>
+          Open the eBay Fee Calculator
+        </a>
+        <a class="button button-ghost" href="#store-rates">
+          Jump to Store category rates
+        </a>
+      </div>
+      <p class="updated">
+        Rates last verified: <time datetime={RATES_CHECKED_ISO}>{RATES_CHECKED_LABEL}</time> ({RATES_EFFECTIVE_DATE})
+      </p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="nonstore-rates-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Individual sellers (no Store)</p>
+          <h2 id="nonstore-rates-title">Individual-seller category rates ({nonStoreRates.length})</h2>
+        </div>
+        <p>
+          eBay applies every category rate below to the total amount of the
+          sale (item price + shipping charged + sales tax).
+        </p>
+      </div>
+
+      <div class="table-card">
+        <p class="rate-intro">
+          <strong>Rates last verified: {RATES_CHECKED_LABEL}</strong> ({RATES_EFFECTIVE_DATE}).
+        </p>
+        <table class="rate-table">
+          <caption class="visually-hidden">
+            2026 U.S. eBay individual-seller category rates, per-order fees, and calculation rules
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Final value fee</th>
+              <th scope="col">Per-order fee</th>
+              <th scope="col">Calculation rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              nonStoreRates.map((rate) => (
+                <tr>
+                  <td class="category" data-label="Category">
+                    {rate.label}
+                  </td>
+                  <td class="fee" data-label="Final value fee">
+                    {describeFeeRule(rate.rule)}
+                  </td>
+                  <td class="per-order" data-label="Per-order fee">
+                    {perOrderSummary(rate)}
+                  </td>
+                  <td data-label="Calculation rule">
+                    {ruleSummary(rate)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="table-source" colspan="4">
+                Official sources:{' '}
+                {
+                  sourceUrls.map((url, index) => (
+                    <>
+                      {index > 0 && ' · '}
+                      <a href={url} rel="noopener" target="_blank">
+                        {sourceLabels[url] ?? 'eBay fee page'}
+                      </a>
+                    </>
+                  ))
+                }
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="store-rates" aria-labelledby="store-rates-title">
+    <div class="shell">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">eBay Store subscribers</p>
+          <h2 id="store-rates-title">eBay Store category rates ({storeRates.length})</h2>
+        </div>
+        <p>
+          Store highlights: {storeHighlights.join(' · ')}. Categories without a
+          separate Store rate (such as Bullion) fall back to the non-Store rate.
+        </p>
+      </div>
+
+      <div class="table-card">
+        <table class="rate-table">
+          <caption class="visually-hidden">
+            2026 U.S. eBay Store category rates, per-order fees, and calculation rules
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Store category</th>
+              <th scope="col">Store final value fee</th>
+              <th scope="col">Per-order fee</th>
+              <th scope="col">Calculation rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              storeRates.map((rate) => (
+                <tr>
+                  <td class="category" data-label="Store category">
+                    {rate.label}
+                  </td>
+                  <td class="fee" data-label="Store final value fee">
+                    {describeFeeRule(rate.rule)}
+                  </td>
+                  <td class="per-order" data-label="Per-order fee">
+                    {perOrderSummary(rate)}
+                  </td>
+                  <td data-label="Calculation rule">
+                    {ruleSummary(rate)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="table-source" colspan="4">
+                Official source:{' '}
+                <a href={EBAY_FEE_SOURCES.sellerCenter} rel="noopener" target="_blank">
+                  eBay Seller Center — seller fees
+                </a>
+                {' · '}Bullion has no Store discount and falls back to the non-Store rate ({describeFeeRule(bullionRule)}).
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-scope-title">
+    <div class="shell">
+      <div class="prose">
+        <h2 id="rules-scope-title">Tiered vs. whole-amount thresholds &amp; scope</h2>
+        <p>
+          Pay close attention to whether a category uses a{' '}
+          <strong>progressive tiered</strong> threshold or a{' '}
+          <strong>whole-amount</strong> threshold. On tiered categories such as{' '}
+          {NON_STORE_RATES.most_categories.label} ({standardThreshold}), only
+          the portion above the cap drops to {standardSecondRate}%. On
+          whole-amount categories—{NON_STORE_RATES.jewelry_watches.label} (
+          {formatRateThreshold(jewelryRule.thresholdCents)}),{' '}
+          {NON_STORE_RATES.bullion.label} (
+          {formatRateThreshold(bullionRule.thresholdCents)}), and{' '}
+          {NON_STORE_RATES.womens_bags.label} (
+          {formatRateThreshold(bagsRule.thresholdCents)})—crossing the threshold
+          changes the fee percentage on the entire sale amount.
+        </p>
+        <p>
+          <strong>Scope and limitations:</strong> These tables reflect U.S.
+          domestic single-item sales verified on {RATES_CHECKED_LABEL} (
+          {RATES_EFFECTIVE_DATE}). They exclude multi-item orders, international
+          transaction fees, Top Rated Seller discounts, below-standard seller
+          surcharges, and listing insertion fees beyond the{' '}
+          {INSERTION_FEE.freeListingsPerMonth} free monthly listings. Always
+          confirm final charges in eBay Seller Hub.
+        </p>
+
+        <div class="callout">
+          <p>
+            Ready to calculate exact payout and net profit for your category?{' '}
+            <a href={PATHS.ebayFeeCalculator}>
+              Use the eBay Fee Calculator
+            </a>{' '}
+            or read <a href={PATHS.about}>how PayoutSnap checks rates</a>.
+          </p>
+        </div>
+      </div>
+
+      <div class="link-cards">
+        <a class="link-card" href={PATHS.ebayFeeCalculator}>
+          <strong>Interactive eBay Fee Calculator</strong>
+          <span>Apply any individual or Store category rate with Store fallback</span>
+        </a>
+        <a class="link-card" href={PATHS.ebaySalesTaxFees}>
+          <strong>Does eBay charge fees on sales tax?</strong>
+          <span>Compare 0% vs. 8% sales tax on fees and bank payout</span>
+        </a>
+        <a class="link-card" href={PATHS.ebayPromotedListings}>
+          <strong>eBay Promoted Listings fee impact</strong>
+          <span>Compare 0%, 2%, 5%, and 10% ad rates side by side</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

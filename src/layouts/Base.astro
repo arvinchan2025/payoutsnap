@@ -185,8 +185,12 @@ const isCurrent = (target: string) => {
           <nav class="breadcrumbs shell" aria-label="Breadcrumb">
             <ol>
               <li><a href={PATHS.home}>Home</a></li>
-              {breadcrumbs.map((crumb) => (
-                <li aria-current="page">{crumb.name}</li>
+              {breadcrumbs.map((crumb, index) => (
+                index === breadcrumbs.length - 1 ? (
+                  <li aria-current="page">{crumb.name}</li>
+                ) : (
+                  <li><a href={crumb.path}>{crumb.name}</a></li>
+                )
               ))}
             </ol>
           </nav>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-17 — High-intent long-tail GEO & SEO guide pages (Task 002)
+
+- Added 3 static, crawlable long-tail guide/reference pages computed at build time from `src/data/ebay-fees-us.ts` and `calculateEbayFees()`:
+  - `/ebay-sales-tax-fees/` — direct answer, 0% vs. 8% sales tax comparison (`$1.20` FVF difference), and 3 FAQs synced with `FAQPage` JSON-LD.
+  - `/ebay-promoted-listings-calculator/` — 0%, 2%, 5%, and 10% standard Promoted Listings comparison table and scope limits.
+  - `/ebay-fee-rates-by-category/` — full 11 individual-seller and 17 eBay Store category tables with tiered vs. whole-amount notes and `Rates last verified`.
+- Added 3 OG share cards (`public/og/ebay-*.png`), one-hop 301 rules in `public/_redirects`, interactive intermediate breadcrumbs in `Base.astro`, internal guide links on `/` and `/ebay-fee-calculator/`, and updated `finalize-sitemap.mjs`, `scripts/indexnow.mjs`, and `/llms.txt` to cover all 8 URLs.
+- Deployed Worker version `241de7ce-f27b-4f5c-acc3-332bb7e0effe` to `https://payoutsnap.com` (live `verify-seo.mjs` 68/68 PASS) and submitted all 8 URLs via IndexNow (HTTP 200).
+- Kept all existing `<title>`, `<h1>`, canonicals, fee numbers, and calculator logic unchanged.
+
 ## 2026-12-17 — Static worked examples, expanded FAQs, and JSON-LD enhancements
 
 - Added 4 build-time static worked examples on `/ebay-fee-calculator/` computed directly via `calculateEbayFees()` (low-ticket ≤ $10 tier, standard ~$50 sale, $150+ sneaker waiver, and Promoted Listings + eBay Store electronics), explicitly separating Buyer Total, eBay Fees, Sales Tax Remitted, Bank Payout, and Net Profit.
